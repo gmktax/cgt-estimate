@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMK CGT Estimate</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.sheetjs.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f9; --surface:#ffffff; --line:#e3e7ef; --line2:#cfd6e2; --text:#0e1a2e; --muted:#5a6a80; --faint:#8b97aa;
+  --brand:#1d3b9e; --brand-2:#2f5bea; --brand-soft:#edf1ff; --navy:#0a1a38;
+  --ok:#137a3d; --ok-soft:#e6f5ec; --ok-c:#22a05a;
+  --warn:#a85a06; --warn-soft:#fdf2e1; --warn-c:#f0a020;
+  --bad:#b72424; --bad-soft:#fdeaea; --bad-c:#e04848;
+  --grad-brand:linear-gradient(135deg,#0b2a7a 0%,#1f4fd8 55%,#4f8bff 100%);
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);
+  --shadow-md:0 6px 16px rgba(16,24,40,.08);
+  --shadow-lg:0 18px 40px rgba(10,26,56,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 500px at 0% 0%,#e6ecff 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#e3f4f7 0%,transparent 55%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:inherit}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:grid;place-items:center;color:#fff;background:var(--grad-brand);font-weight:800;letter-spacing:.02em;box-shadow:0 8px 20px rgba(47,91,234,.35)}
+
+/* ---------- TOP BAR ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1320px;margin:0 auto;height:64px;padding:0 24px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;cursor:pointer}
+.brand .logo{width:38px;height:38px;border-radius:11px;font-size:12px}
+.brand-t{font-weight:800;font-size:16px;letter-spacing:-.015em;white-space:nowrap}
+.brand-t span{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-s{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.crumb{display:flex;align-items:center;gap:8px;margin-left:8px;padding-left:16px;border-left:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.crumb b{color:var(--text)}
+.crumb a{cursor:pointer}.crumb a:hover{color:var(--brand-2)}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sync{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--muted);white-space:nowrap}
+.sync .d{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.sync.synced .d{background:var(--ok-c);box-shadow:0 0 0 3px rgba(34,160,90,.18)}
+.sync.saving .d,.sync.pending .d{background:var(--warn-c);animation:pulse 1s infinite}
+.sync.error{color:var(--bad);border-color:#f3c9c9;background:var(--bad-soft)}
+.sync.error .d{background:var(--bad-c)}
+@keyframes pulse{50%{opacity:.35}}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:#fff;transition:all .12s}
+.icon-btn:hover{color:var(--text);background:#f5f7fb;border-color:var(--line2)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;font-weight:600;font-size:13.5px;transition:all .15s;white-space:nowrap}
+.btn.sm{height:32px;padding:0 12px;font-size:12.5px}
+.btn.primary{background:var(--grad-brand);color:#fff;box-shadow:0 4px 12px rgba(31,79,216,.28)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{background:#f6f8fb;border-color:var(--line2)}
+.btn.soft{background:var(--brand-soft);color:var(--brand)}
+.btn.soft:hover{background:#e2e8ff}
+.btn.danger{color:var(--bad);background:#fff;border:1px solid #f1d0d0}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.red{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.btn.up{background:#fff;border:1px solid var(--line2);color:var(--brand)}
+.btn.up:hover{border-color:var(--brand-2);background:var(--brand-soft)}
+.mini{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--faint);flex:none;transition:background .12s,color .12s}
+.mini:hover{background:var(--brand-soft);color:var(--brand-2)}
+.mini.del:hover{background:var(--bad-soft);color:var(--bad)}
+.mini[disabled]{opacity:.3;pointer-events:none}
+
+.page{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+
+/* ---------- HOME ---------- */
+.hello{margin:6px 0 22px}
+.hello .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-2)}
+.hello h2{font-size:28px;font-weight:800;letter-spacing:-.025em;margin-top:4px}
+.hello p{color:var(--muted);margin-top:4px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pick{position:relative;overflow:hidden;border-radius:22px;padding:24px 24px 20px;color:var(--on,#fff);border:1px solid rgba(255,255,255,.7);background:var(--g);cursor:pointer;box-shadow:0 14px 34px var(--gs);transition:transform .18s,box-shadow .18s;min-height:300px;display:flex;flex-direction:column}
+.pick:hover{transform:translateY(-3px);box-shadow:0 20px 44px var(--gs)}
+.pick::before{content:"";position:absolute;width:380px;height:380px;right:-120px;top:-170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%)}
+.pick::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.3px);background-size:18px 18px;mask-image:linear-gradient(120deg,transparent 30%,#000 100%);pointer-events:none}
+.pick > *{position:relative;z-index:1}
+.pick-top{display:flex;align-items:flex-start;gap:14px}
+.pick-ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--gb);box-shadow:0 6px 14px var(--gs)}
+.pick-name{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pick-sub{font-size:13px;color:var(--mute);margin-top:3px;font-weight:500}
+.zone{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.zone .d{width:9px;height:9px;border-radius:50%}
+.pick-mid{display:flex;align-items:center;gap:22px;margin-top:14px;flex:1}
+.pick .gauge{width:200px;flex:none}
+.g-track{fill:none;stroke:var(--trk,#edf0f5);stroke-width:16;stroke-linecap:round}
+.g-val{fill:none;stroke-width:16;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}
+.g-num{font-size:34px;font-weight:800;fill:var(--on,var(--text));text-anchor:middle;letter-spacing:-.03em}
+.g-pct{font-size:18px;font-weight:700;fill:var(--mute,var(--muted))}
+.g-cap{font-size:11px;fill:var(--mute,var(--faint));text-anchor:middle;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.gauge-svg{width:100%;display:block}
+.pick-stats{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.ps-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:500;padding:7px 10px;border-radius:11px;background:var(--glass);border:1px solid rgba(255,255,255,.6)}
+.ps-row b{white-space:nowrap}
+.ps-row .ids{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ps-done{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.75);color:var(--ok);font-weight:700;font-size:13px}
+.pick-foot{display:flex;align-items:center;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,.08)}
+.pk .n{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.pk .l{font-size:11.5px;color:var(--mute);font-weight:500}
+.pick-go{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:var(--gb);color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.15);transition:gap .15s}
+.pick:hover .pick-go{gap:12px}
+.strip{margin-top:18px;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);flex-wrap:wrap;position:relative;overflow:hidden}
+.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sg,var(--grad-brand))}
+.s-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--sg,var(--grad-brand));box-shadow:0 6px 14px rgba(31,79,216,.22);flex:none}
+.s-t{font-weight:700;font-size:15px}
+.s-s{font-size:12.5px;color:var(--muted);margin-top:1px}
+.strip .acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vd{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 12px;border-radius:10px;background:#e4f2ff;border:1px solid #9cc9f2;color:#0b4f8a;font-weight:600;font-size:13px}
+.vd input{height:28px;border:1px solid #9cc9f2;border-radius:7px;background:#fff;padding:0 6px;font-size:13px;color:#0b3a66}
+
+/* ---------- FA PAGE ---------- */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.bar .sp{flex:1}
+.title{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.title h2{font-size:28px;font-weight:800;letter-spacing:-.025em}
+.title p{color:var(--muted);margin-top:3px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.count{font-size:12px;font-weight:600;color:var(--muted);background:#f1f4f9;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.filters{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:240px}
+.search .ic{position:absolute;left:12px;top:11px;color:var(--faint)}
+.search input,.sel{height:38px;border:1px solid var(--line2);border-radius:10px;background:#fff;outline:none;font-size:13.5px;transition:border-color .12s,box-shadow .12s}
+.search input{width:100%;padding:0 12px 0 36px}
+.sel{padding:0 10px;min-width:180px}
+.search input:focus,.sel:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+.fund-head{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;transition:background .12s}
+.fund-head:hover{background:#f7f9ff}
+.fchev{color:var(--faint);transition:transform .2s;display:grid}
+.fund.open .fchev{transform:rotate(90deg);color:var(--brand-2)}
+.fund.open .fund-head{border-bottom:1px solid var(--line)}
+.fh-main{flex:1;min-width:0}
+.fh-top{display:flex;align-items:center;gap:9px;min-width:0}
+.fidbig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;font-size:16px;white-space:nowrap}
+.fname{color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh-sub{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.fh-sub .dot{color:var(--faint)}
+.panel.fund.tinted{background:var(--pbg);border-color:var(--pbd);border-left:5px solid var(--pac)}
+.panel.fund.tinted .fund-head:hover{background:rgba(255,255,255,.6)}
+.panel.fund.tinted.open .fund-head{background:rgba(255,255,255,.55);border-bottom-color:var(--pbd)}
+.panel.fund.tinted .crow{border-top-color:var(--pbd)}
+.ftype{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;flex:none}
+.ftype.t-E{background:#eef2ff;color:#1d3b9e}.ftype.t-B{background:#fdf2e1;color:#9a5206}.ftype.t-BE{background:#f2ecff;color:#5b2bb5}
+.pchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:999px;font-weight:700;font-size:12px;background:#f1f4f9;color:var(--muted)}
+.tinted .pchip{background:#fff;color:var(--ptx);border:1px solid var(--pbd)}
+.tinted .pchip .ic{color:var(--pac)}
+.st{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.st.ok{background:var(--ok-soft);color:var(--ok)}
+.st.pend{background:var(--warn-soft);color:var(--warn)}
+.st.bad{background:var(--bad-soft);color:var(--bad)}
+.st.none{background:#f1f4f9;color:var(--muted)}
+.crow{display:flex;align-items:center;gap:12px;padding:11px 16px 11px 46px;border-top:1px solid #eef1f6}
+.crow:first-child{border-top:0}
+.crow.add{justify-content:center;color:var(--brand-2);font-weight:600;font-size:13px;gap:7px;padding-left:16px;cursor:pointer}
+.crow.add:hover{background:rgba(237,241,255,.6)}
+.ccode{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 8px;border-radius:8px;font-weight:800;font-size:13px;color:#0b6475;background:#e6f6f8;flex:none}
+.cr-main{flex:1;min-width:0}
+.cr-name{font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cr-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.blk{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef2ff;color:var(--brand);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pend-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.pend-t{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--warn);margin-bottom:4px}
+.pend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 10px}
+.prow{display:flex;align-items:baseline;gap:6px;padding:6px 9px;border-radius:8px;margin-top:5px;font-size:13px;background:var(--pbg,#f1f4f9);border-left:4px solid var(--pac,#94a3b8)}
+.prow b{color:var(--ptx,var(--text));white-space:nowrap}
+.prow .ids{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6}
+.prow .ids a{cursor:pointer;color:var(--ptx,var(--brand));font-weight:600}
+.prow .ids a:hover{text-decoration:underline}
+.ready{padding:12px 14px;border-radius:12px;background:var(--ok-soft);border:1px solid #bfe5cb;color:var(--ok);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.big-empty{text-align:center;padding:50px 20px;background:#fff;border:1.5px dashed var(--line2);border-radius:18px;color:var(--muted)}
+.big-empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.big-empty .btn{margin-top:16px}
+.ivs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.ivs span{font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:#f1f4f9;color:#334155;font-variant-numeric:tabular-nums}
+.ivs span i{font-style:normal;color:var(--faint);margin-right:3px}
+
+/* ---------- DRAWER ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,20,40,.32);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:760px;max-width:100vw;background:#fff;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.d-head{position:relative;padding:20px 22px 18px;display:flex;gap:14px;align-items:flex-start;color:#fff;background:var(--gb,var(--grad-brand));overflow:hidden}
+.d-head::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.3px);background-size:18px 18px;mask-image:linear-gradient(120deg,transparent 40%,#000 100%);pointer-events:none}
+.d-head > *{position:relative;z-index:1}
+.d-ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:none}
+.d-who{flex:1;min-width:0}
+.d-name{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.d-role{font-size:12.5px;color:rgba(255,255,255,.85);font-weight:500;margin-top:1px}
+.d-meta{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.25)}
+.x-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.16)}
+.x-btn:hover{background:rgba(255,255,255,.3)}
+.d-body{flex:1;overflow:auto;padding:20px 22px 24px}
+.d-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:#fbfcfe}
+.d-foot .sp{flex:1}
+.sec-t{display:flex;align-items:center;gap:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);margin:2px 0 10px}
+.errbox,.okbox,.warnbox{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;padding:10px 12px;border-radius:10px;font-size:12.5px}
+.errbox{background:var(--bad-soft);color:var(--bad)}
+.okbox{background:var(--ok-soft);color:var(--ok)}
+.warnbox{background:var(--warn-soft);color:var(--warn)}
+.warnbox ul{padding-left:16px;margin-top:2px}
+.d-empty{border:1.5px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;color:var(--muted);font-size:13px}
+
+/* tables */
+.tw{border:1px solid var(--line);border-radius:12px;overflow:auto}
+.rt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.rt th{position:sticky;top:0;z-index:1;background:#f3f5fa;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:8px 10px;border-bottom:1px solid #eef1f6;vertical-align:middle;white-space:nowrap}
+.rt .r{text-align:right;font-variant-numeric:tabular-nums}
+.rt tbody tr:hover td{background:#f8faff}
+.rt th.ivh{text-align:center;border-left:1px solid var(--line)}
+.rt .bl{border-left:1px solid var(--line)}
+.rt thead tr:nth-child(2) th{top:33px}
+.rt td.up{background:#fdeaea!important;color:var(--bad);font-weight:700}
+.rt td.dn{background:#e6f5ec!important;color:var(--ok);font-weight:700}
+.rt td.nw{background:#fdf2e1!important;color:var(--warn);font-weight:700}
+.rt td.y{color:var(--muted)}
+.rt td.na{color:#c4cbd6}
+.rt tr.fsep td{border-top:2px solid #e3e7ef}
+.fa-pill{display:inline-flex;height:20px;align-items:center;padding:0 7px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;background:var(--gb)}
+
+/* compare */
+.cmp-tool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:#e9edf4;padding:3px;border-radius:10px;gap:2px}
+.seg button{height:30px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+.thr{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.thr input{width:70px;height:32px;border:1px solid var(--line2);border-radius:8px;padding:0 8px;text-align:right}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.rk{padding:8px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);min-width:110px;box-shadow:var(--shadow)}
+.rk .n{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.rk .l{font-size:11.5px;color:var(--muted)}
+.rk.g{background:var(--grad-brand);color:#fff;border:0}
+.rk.g .l{color:rgba(255,255,255,.8)}
+.cmp-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto;max-height:calc(100vh - 290px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+
+/* ---------- FORMS / MODAL ---------- */
+.f{margin-bottom:14px}
+.f label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.f .hint{font-size:11.5px;color:var(--faint);margin-top:4px}
+.inp{width:100%;border:1px solid var(--line2);border-radius:9px;padding:10px 12px;background:#fff;outline:none;transition:border-color .12s,box-shadow .12s;font-size:14px}
+.inp:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+.modal-wrap{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.42);padding:16px;opacity:0;pointer-events:none;transition:opacity .15s}
+.modal-wrap.show{opacity:1;pointer-events:auto}
+.modal{width:480px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;box-shadow:var(--shadow-lg);transform:scale(.97);transition:transform .15s}
+.modal-wrap.show .modal{transform:none}
+.mh{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.mh .m-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--grad-brand);flex:none}
+.mh h3{font-size:16px;font-weight:700}
+.mh p{font-size:12.5px;color:var(--muted)}
+.mh .icon-btn{margin-left:auto;border:0}
+.mb{padding:18px 20px}
+.mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#fbfcfe}
+.merr{color:var(--bad);font-size:12.5px;font-weight:500;min-height:16px}
+.note{font-size:12.5px;color:var(--muted);background:#f5f7fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5}
+.note b{color:var(--text)}
+.note ol{padding-left:18px;margin-top:4px}
+.conn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:2px 0 14px}
+.conn.ok{color:var(--ok)}.conn.bad{color:var(--bad)}.conn.wait{color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.tick:hover{background:#f7f9ff}
+.tick input{width:18px;height:18px;margin-top:1px;accent-color:var(--brand-2);flex:none}
+.tick b{display:block;font-size:13.5px}.tick small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.mt td{padding:4px 6px}
+.mt tr.mfund td{background:#f5f7ff;border-top:2px solid #e3e7ef}
+.mi{height:30px;border:1px solid transparent;border-radius:7px;background:transparent;padding:0 7px;font-size:12.5px;outline:none;transition:border-color .12s,background .12s;max-width:100%}
+.mi:hover{border-color:var(--line2);background:#fff}
+.mi:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+.mi.bad{border-color:var(--bad-c);background:var(--bad-soft)}
+.mt tr.mfund .mi[data-k="code"]{font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mt .mi[data-k="isin"],.mt .mi[data-k="blk"]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mt .mi[data-k="spb"]{text-align:right}
+.mt .mi[data-k="name"]{min-width:200px;width:100%}
+.mt td:last-child{width:1%;white-space:nowrap}
+.res{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:10px;margin-bottom:6px;font-size:12.5px;border:1px solid var(--line)}
+.res b{display:block;font-size:13px;word-break:break-all}.res span{color:var(--muted)}
+.res .ic{margin-top:2px}.res-ok .ic{color:var(--ok)}.res-w{background:var(--warn-soft);border-color:#f3d9a6}.res-w .ic{color:var(--warn)}
+.res-x{background:var(--bad-soft);border-color:#f3c9c9}.res-x .ic{color:var(--bad)}.res-x span{color:var(--bad)}
+.modal.wide-m{width:640px}
+.connect-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#fff8eb,#fff);border:1.5px solid #f3cf8a;box-shadow:0 8px 20px rgba(240,160,32,.15)}
+.pin-in{letter-spacing:.6em;text-align:center;font-size:22px;font-weight:700}
+
+/* ---------- TOAST ---------- */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#0f1d38;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:tin .2s ease;max-width:90vw}
+.toast .ic{color:#6ee7a0}
+.toast.err .ic{color:#ff8a8a}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:900px){ .picks{grid-template-columns:1fr} .crumb{display:none} }
+@media (max-width:640px){
+  .topbar-in{padding:0 12px;gap:8px}.brand-s,.sync .t{display:none}
+  .page{padding:18px 12px 48px}
+  .pick-mid{flex-direction:column;align-items:stretch}.pick .gauge{margin:0 auto}
+  .strip .acts{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand" data-act="home" title="Home">
+        <div class="logo">GMK</div>
+        <div><div class="brand-t">GMK <span>CGT Estimate</span></div><div class="brand-s">VRR CSV upload · consolidation · daily</div></div>
+      </div>
+      <div class="crumb" id="crumb"></div>
+      <div class="top-actions">
+        <button class="sync" id="bkBtn" data-act="bk-btn"><span class="d"></span><span class="t">Baskets</span></button>
+        <button class="btn ghost sm" data-act="go-master" title="Fund master — ISIN, BLK code, class code, shares per basket"><span data-icon="layers" data-size="15"></span><span class="t">Fund master</span></button>
+        <button class="btn soft sm" data-act="go-compare" title="Yesterday vs today"><span data-icon="compare" data-size="15"></span><span class="t">Compare</span></button>
+        <button class="sync" id="sync" data-act="settings" title="Sync status"><span class="d"></span><span class="t">On this device</span></button>
+        <button class="icon-btn" data-act="refresh" title="Get latest from team"><span data-icon="refresh" data-size="17"></span></button>
+        <button class="icon-btn" data-act="settings" title="Settings"><span data-icon="settings" data-size="17"></span></button>
+      </div>
+    </div>
+  </header>
+  <main class="page" id="page"></main>
+</div>
+<input type="file" id="upFile" accept=".csv,.txt,.xlsx,.xls,.zip" multiple class="hidden">
+<input type="file" id="yFile" accept=".csv,.txt,.xlsx,.xls" class="hidden">
+ <input type="file" id="mFile" accept=".csv,.xlsx,.xls" class="hidden">
+<input type="file" id="bFile" accept=".xlsx,.xls,.csv" multiple class="hidden">
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<div class="scrim" id="scrim" data-act="close-drawer"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION
+   ===================================================================== */
+const CONFIG = {
+  // No PIN is needed to use this tool. Team sharing (everyone sees everyone's uploads) is OPTIONAL:
+  // Settings → Team sync setup (admin, one time) creates a line to paste below. Each person then enters
+  // the team PIN ONCE on their own computer (Settings → Connect) — after that it is remembered on that device.
+  teamKey: '',
+  github: { owner: '', repo: 'cgt-data', branch: 'main', path: 'data.json' },
+  // GMK Basket Calculator's key (same line as in its index.html, locked with the same team PIN) — lets this tool READ today's baskets
+  basketKey: 'WB1.eyJzIjoiZTJpVjByRkFseVdsRmNFS004YjloQT09IiwiaSI6IkUwbmRlUGJrTHdsdFRyVGwiLCJjIjoiWncvMEM0MGtTRy93Z3habnl3SGVrZHJZd05vMmdpWlJNVVpITkZNUjdEZTRpVDdQUXZMYTJ6U3hiaFZjejZlc1hqcFl5dEtzS1JBNjkzUHpHSzlqMkRYOEhHcUgybzJFOWpHWTVFSmdBZVY1YXNNcVNGRm8wUVhtdkJab1BoaWNCbDBlSVU2WndYVGY2YUxuU0JQVlBkYVFWaVdxS3NqOGd2Y20ySjdGMTVSbUxxNkZnZkIwWjZWZytrS095N1Nodi96ejVpVnRkbndidkJybk0wN1lCN0lXM1l3Z2tuUnlpQitpNEo5bnBReG5hSFB2bTB4U3VHVUp3ekVKcUE9PSJ9',
+  pollSeconds: 45,
+  keepDays: 7,
+  fas: [
+    { id: 'SSB', name: 'State Street', short: 'SSB', sub: 'Fund accountant · SSB funds', icon: 'bank',
+      g: 'linear-gradient(135deg,#f0fbff 0%,#cdebf7 40%,#9fd6ec 75%,#6bbcdc 100%)', gs: 'rgba(23,132,179,.28)',
+      on: '#06354a', mute: 'rgba(6,53,74,.68)', glass: 'rgba(255,255,255,.55)', trk: 'rgba(6,80,110,.14)',
+      gb: 'linear-gradient(135deg,#0b5f86 0%,#1784b3 55%,#3fb0dc 100%)' },
+    { id: 'BNY', name: 'BNY', short: 'BNY', sub: 'Fund accountant · BNY funds', icon: 'bank',
+      g: 'linear-gradient(135deg,#f7f5ff 0%,#e2dbfb 40%,#c6b8f3 75%,#a593e6 100%)', gs: 'rgba(109,81,208,.28)',
+      on: '#2a1a5e', mute: 'rgba(42,26,94,.68)', glass: 'rgba(255,255,255,.55)', trk: 'rgba(70,40,150,.13)',
+      gb: 'linear-gradient(135deg,#4b2fa8 0%,#6d51d0 55%,#9b84ee 100%)' }
+  ]
+};
+
+/* Fund master + output layout, taken from the final file "iShares CGT Variable Redemption Report (VRR) - Val date - 30-11-2026.csv" */
+const SEED = {"head": ["Class Code", " Fund Code", "Fund Name", "Fund ISIN", "BLK Fund code", "Total No of Baskets", "No of shares per Basket", "Base Currency", "NAV (Base CCY)", "MV Basket (USD)", "Interval 1 Number of Baskets", "Interval 2 Number of Baskets", "Interval 3 Number of Baskets", "Interval 4 Number of Baskets", "Interval 5 Number of Baskets", "Interval 6 Number of Baskets", "Interval 7 Number of Baskets", "Interval 8 Number of Baskets", "Interval 1 No. of Shares Redeemed (Default)", "Interval 1 Total CGT INR (Default)", "Interval 1 Total CGT BR (Default)", "Interval 1 Total CGT ID (Default)", "Interval 1 Total CGT COP (Default)", " Interval 1 Total CGT in Base Currency", "Interval 1 Total CGT (% Interval MV)", "Interval 2 No. of Shares Redeemed", "Interval 2 Total CGT INR", "Interval 2 Total CGT BR", "Interval 2 Total CGT ID", "Interval 2 Total CGT COP", "Interval 2 Total CGT in Base Currency", "Interval 2 Total CGT (% Interval MV)", "Interval 3 No. of Shares Redeemed", "Interval 3 Total CGT INR", "Interval 3 Total CGT BR", "Interval 3 Total CGT ID", "Interval 3 Total CGT COP", "Interval 3 Total CGT in Base Currency", "Interval 3 Total CGT (% Interval MV)", "Interval 4 No. of Shares Redeemed", "Interval 4 Total CGT INR", "Interval 4 Total CGT BR", "Interval 4 Total CGT ID", "Interval 4 Total CGT COP", "Interval 4 Total CGT in Base Currency", "Interval 4 Total CGT (% Interval MV)", "Interval 5 No. of Shares Redeemed", "Interval 5 Total CGT INR", "Interval 5 Total CGT BR", "Interval 5 Total CGT ID", "Interval 5 Total CGT COP", "Interval 5 Total CGT in Base Currency", "Interval 5 Total CGT (% Interval MV)", "Interval 6 No. of Shares Redeemed", "Interval 6 Total CGT INR", "Interval 6 Total CGT BR", "Interval 6 Total CGT ID", "Interval 6 Total CGT COP", "Interval 6 Total CGT in Base Currency", "Interval 6 Total CGT (% Interval MV)", "Interval 7 No. of Shares Redeemed", "Interval 7 Total CGT INR", "Interval 7 Total CGT BR", "Interval 7 Total CGT ID", "Interval 7 Total CGT COP", "Interval 7 Total CGT in Base Currency", "Interval 7 Total CGT (% Interval MV)", "Interval 8 No. of Shares Redeemed", "Interval 8 Total CGT INR", "Interval 8 Total CGT BR", "Interval 8 Total CGT ID", "Interval 8 Total CGT COP", "Interval 8 Total CGT in Base Currency", "Interval 8 Total CGT (% Interval MV)"], "funds": [{"fa": "SSB", "code": "EGA0", "name": "ISHARES AGRIBUSINESS UCITS ETF", "classes": [["A", "IE00B6R52143", "ISAG", "100000"]], "type": "E"}, {"fa": "SSB", "code": "EGCK", "name": "ISHARES EMERGING MARKETS EQUITY ENHANCED ACTIVE UCITS ETF", "classes": [["B", "IE000OVF8Q66", "EMEE", "250000"], ["K", "IE000PHR51Q6", "EMME", "320000"]], "type": "E"}, {"fa": "SSB", "code": "EGCV", "name": "ISHARES MSCI EM SMALL CAP UCITS ETF", "classes": [["A", "IE00B3F81G20", "IEMS", "50000"]], "type": "E"}, {"fa": "SSB", "code": "EGD9", "name": "ISHARES CORE GLOBAL AGGREGATE BOND UCITS ETF", "classes": [["E", "IE00BDBRDM35", "AGGH", "3041342701"], ["D", "IE00BF540Y54", "AGBP", "949404816"], ["B", "IE00B3F81409", "AGGG", "2770975106"], ["C", "IE00BZ043R46", "AGGU", "4276220427"], ["F", "IE00BD1JRY91", "AGGS", "1188765584"], ["G", "IE00BYV3HN70", "AGGNZX", "140188844"], ["H", "IE00BJBLQB74", "AGSGX", "4374876"], ["I", "IE00BMGNVD65", "AGUG", "315771637"], ["J", "IE000E5H5AN1", "AGSGDX", "1056926277"], ["K", "IE000FHBZDZ8", "AGAC", "1004191456"], ["L", "IE000KRD5QO7", "AGAHx", "18727272"]], "type": "B"}, {"fa": "SSB", "code": "EGDW", "name": "ISHARES MSCI EM UCITS ETF", "classes": [["A", "IE00B4L5YC18", "SEMA", "200000"]], "type": "E"}, {"fa": "SSB", "code": "EGEK", "name": "ISHARES ASIA EX JAPAN EQUITY ENHANCED ACTIVE UCITS ETF", "classes": [["B", "IE000D5R9C23", "AXEE", "250000"]], "type": "E"}, {"fa": "SSB", "code": "EGEO", "name": "ISHARES EMERGING ASIA LOCAL GOVT BOND UCITS ETF", "classes": [["B", "IE00B6QGFW01", "IGEA", "42069834"], ["C", "IE00BFM6T814", "IGAA", "11480383"]], "type": "B"}, {"fa": "SSB", "code": "EGJS", "name": "ISHARES MSCI EM EXCHINA UCITS ETF", "classes": [["B", "IE00BMG6Z448", "EXCH", "1100000"], ["C", "IE000W8RYVC0", "EXCD", "1100000"]], "type": "E"}, {"fa": "SSB", "code": "EGK9", "name": "ISHARES EM DIVIDEND UCITS ETF", "classes": [["A", "IE00B652H904", "IEDY", "100000"]], "type": "E"}, {"fa": "SSB", "code": "EGMG", "name": "ISHARES EDGE MSCI EM MINIMUM VOLATILITY UCITS ETF", "classes": [["A", "IE00B8KGV557", "EMMV", "200000"]], "type": "E"}, {"fa": "SSB", "code": "EGPO", "name": "ISHARES MSCI EM CONSUMER GROWTH UCITS ETF", "classes": [["A", "IE00BKM4H197", "CEMG", "200000"]], "type": "E"}, {"fa": "SSB", "code": "EGR7", "name": "ISHARES MSCI EM SRI UCITS ETF", "classes": [["B", "IE00BYVJRP78", "SUSM", "1000000"], ["C", "IE00BGDQ0T50", "SEMD", "1200000"]], "type": "E"}, {"fa": "SSB", "code": "EGR9", "name": "ISHARES AGEING POPULATION UCITS ETF", "classes": [["A", "IE00BYZK4669", "AGED", "500000"]], "type": "E"}, {"fa": "SSB", "code": "EGRY", "name": "ISHARES MSCI INDIA UCITS ETF", "classes": [["A", "IE00BZCQB185", "NDIA", "300000"]], "type": "E"}, {"fa": "SSB", "code": "EGSJ", "name": "ISHARES DIGITALISATION UCITS ETF", "classes": [["A", "IE00BYZK4883", "DGTL", "500000"]], "type": "E"}, {"fa": "SSB", "code": "EGSN", "name": "ISHARES AUTOMATION  ROBOTICS UCITS ETF", "classes": [["B", "IE00BYZK4552", "RBOT", "790000"], ["C", "IE00BYWZ0333", "RBOD", "1170000"]], "type": "E"}, {"fa": "SSB", "code": "EGUH", "name": "ISHARES INCLUSION AND DIVERSITY UCITS ETF", "classes": [["A", "IE00BD0B9B76", "OPEN", "500000"]], "type": "E"}, {"fa": "SSB", "code": "EGV0", "name": "ISHARES EDGE MSCI EM VALUE FACTOR UCITS ETF", "classes": [["B", "IE00BG0SKF03", "EMVL", "100000"]], "type": "E"}, {"fa": "SSB", "code": "EGW2", "name": "ISHARES MSCI EM CTB ENHANCED ESG UCITS ETF", "classes": [["B", "IE00BHZPJ239", "EDM2", "2000000"], ["C", "IE00BHZPJ122", "EEDM", "2000000"]], "type": "E"}, {"fa": "SSB", "code": "EGWD", "name": "ISHARES DIGITAL SECURITY UCITS ETF", "classes": [["B", "IE00BG0J4C88", "LOCK", "800000"], ["C", "IE00BG0J4841", "SHLD", "750000"]], "type": "E"}, {"fa": "SSB", "code": "EGWH", "name": "ISHARES MSCI EM IMI SCREENED UCITS ETF", "classes": [["B", "IE00BFNM3P36", "SAEM", "1000000"], ["C", "IE00BFNM3N12", "SEDM", "1000000"]], "type": "E"}, {"fa": "SSB", "code": "EGWN", "name": "ISHARES MSCI ACWI SRI UCITS ETF", "classes": [["B", "IE00013A2XD6", "SAWI", "1000000"], ["C", "IE000JTPK610", "CBUY", "1000000"]], "type": "E"}, {"fa": "SSB", "code": "EGX3", "name": "ISHARES MSCI GLOBAL SEMICONDUCTORS UCITS ETF", "classes": [["B", "IE000I8KRLL9", "SEMI", "1500000"]], "type": "E"}, {"fa": "SSB", "code": "EGX7", "name": "ISHARES GLOBAL AGGREGATE BOND ESG SRI UCITS ETF", "classes": [["B", "IE000U6US1Q0", "AGGE", "43128678"], ["D", "IE000APK27S2", "AEGE", "2114438275"], ["E", "IE000ZIGXVF2", "AGENZX", "120945624"], ["F", "IE000BCCS0X1", "AGSKX", "3635479"], ["H", "IE000ZXYID24", "AEGG", "140902368"], ["G", "IE000Z8F16G5", "SHIR", "1814747787"], ["I", "IE000HQY8R78", "AGGD", "137111212"], ["J", "IE000OH3HT45", "AGAUX", "470097941"]], "type": "B"}, {"fa": "SSB", "code": "EGZQ", "name": "ISHARES MSCI GLOBAL TELECOMMUNICATION SERVICES UCITS ETF", "classes": [["B", "IE000E9W0ID3", "TLCO", "500000"]], "type": "E"}, {"fa": "SSB", "code": "EIBF", "name": "ISHARES BROAD GLOBAL GOVT BOND UCITS ETF", "classes": [["B", "IE000J8Z5N74", "IGBG", "302184800"], ["C", "IE0001JK8FV4", "IGBUx", "4093628043"], ["D", "IE0007F5YXX0", "IGBAx", "5198"], ["E", "IE000S6ZDHA0", "IGBS", "1869110099"], ["G", "IE000XFP47S2", "CEMB", "9797463"], ["H", "IE000I0U8OO3", "IGBD", "1957904"]], "type": "B"}, {"fa": "SSB", "code": "EIBU", "name": "ISHARES MSCI ACWI SCREENED UCITS ETF", "classes": [["B", "IE000SNWS0L0", "SAAI", "2000000"]], "type": "E"}, {"fa": "SSB", "code": "EGJ1", "name": "ISHARES JP MORGAN EM LOCAL GOVT BOND UCITS ETF", "classes": [["B", "IE00B5M4WH52", "SEML", "5529451034"], ["C", "IE00BFZPF546", "EMGA", "529294416"]], "type": "B"}, {"fa": "BNY", "code": "827998", "name": "ISHARES MSCI EM UCITS ETF USD", "classes": [["1", "IE00B0M63177", "IEEM", "175000"]], "type": "E"}, {"fa": "BNY", "code": "828135", "name": "ISHARES MSCI BRAZIL UCITS ETF", "classes": [["1", "IE00B0M63516", "IBZL", "100000"]], "type": "E"}, {"fa": "BNY", "code": "366663", "name": "ISHARES MSCI EM ASIA UCITS ETF", "classes": [["0", "IE00B5L8K969", "IDCEMA", "25000"]], "type": "E"}, {"fa": "BNY", "code": "827904", "name": "ISHARES DOW JONES GLOBAL LEADERS SCREENED UCITS ETF", "classes": [["1", "IE00B57X3V84", "IGSG", "124000"]], "type": "E"}, {"fa": "BNY", "code": "827894", "name": "ISHARES MSCI EM LATIN AMERICA UCITS ETF", "classes": [["1", "IE00B27YCK28", "LTAM", "100000"], ["2", "IE000QZF7EX2", "ISLTAMACC", "400000"]], "type": "E"}, {"fa": "BNY", "code": "827845", "name": "ISHARES MSCI EM ISLAMIC UCITS ETF", "classes": [["1", "IE00B27YCP72", "ISEM", "200000"]], "type": "E"}, {"fa": "BNY", "code": "1011809", "name": "ISHARES FTSE ALLWORLD UCITS ETF", "classes": [["1", "IE00097WZHZ9", "ISFTAWSCAG", "1900000"], ["2", "IE000OL3XN92", "ISS600CPAG", "1900000"]], "type": "E"}, {"fa": "BNY", "code": "1011821", "name": "ISHARES ASIA PACIFIC AC EX JAPAN DOMESTIC FOCUS UCITS ETF", "classes": [["1", "IE0005PO8S74", "ISADOMCPAG", "1000000"]], "type": "E"}, {"fa": "BNY", "code": "1011822", "name": "ISHARES ASIA PACIFIC AC EX JAPAN FOREIGN FOCUS UCITS ETF", "classes": [["1", "IE000A4VTN36", "ISAPFOTTL", "2000000"]], "type": "E"}, {"fa": "BNY", "code": "827832", "name": "ISHARES GLOBAL INFRASTRUCTURE UCITS ETF", "classes": [["1", "IE000CK5G8J7", "CBUX", "1000000"], ["2", "IE00B1FZS467", "INFR", "160000"], ["3", "IE000TCZMZM8", "INGH", "900000"]], "type": "E"}, {"fa": "BNY", "code": "827897", "name": "ISHARES GLOBAL TIMBER AND FORESTRY UCITS ETF", "classes": [["1", "IE0003ZXNJY5", "WOOAX", "100000"], ["2", "IE00B27YCF74", "WOOD", "100000"]], "type": "E"}, {"fa": "BNY", "code": "827835", "name": "ISHARES GLOBAL CLEAN ENERGY TRANSITION UCITS ETF", "classes": [["1", "IE000U58J0M1", "INRA", "40000"], ["2", "IE00B1XNHC34", "INRG", "100000"]], "type": "E"}, {"fa": "BNY", "code": "827806", "name": "ISHARES GLOBAL WATER UCITS ETF", "classes": [["1", "IE000CFH1JX2", "H2OA", "115000"], ["2", "IE00B1TXK627", "IH2O", "42500"]], "type": "E"}, {"fa": "BNY", "code": "828323", "name": "ISHARES CORE MSCI EM IMI UCITS ETF", "classes": [["1", "IE00BKM4GZ66", "EIMI ", "275000"], ["2", "IE00BD45KH83", "EIMU", "1700000"]], "type": "E"}], "foot": ["Disclaimer: The capital gains tax calculations presented in this report are indicative only and are based on theoretical Authorised Participant and/or Market Maker trading or redemption scenarios. The report is provided solely for general information purposes and should not be regarded as legal, tax, accounting, investment, fi0cial or other professional advice or as a recommendation of any kind. The information presented may not be comprehensive or current, and no representation or warranty is made regarding its accuracy or completeness, including with respect to applicable laws, regulations or treaties. To the fullest extent permitted by applicable law, no responsibility or liability is accepted for any errors or omissions or for any loss arising from reliance on this material. The report should not be reproduced or disseminated without appropriate prior authorisation.", "INTERVAL\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 REDEEMED", "Interval 1\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 1 Basket (Equity Only)", "Interval 2\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 1% Of Fund", "Interval 3\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 2% Of Fund", "Interval 4\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 3% Of Fund", "Interval 5\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 4% Of Fund", "Interval 6\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 5% Of Fund", "Interval 7\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 10% Of Fund", "Interval 8\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 50% Of Fund"]};
+const HEAD = SEED.head, NC = HEAD.length, IV = 8;               // 74 columns, 8 intervals
+const M = { cls: 0, fund: 1, name: 2, isin: 3, blk: 4 };       // columns filled from the fund master
+const pctCol = i => 18 + (i - 1) * 7 + 6;                       // "Interval i Total CGT (% Interval MV)"
+const DISCLAIMER = SEED.foot[0].replace(/fi0cial/g, 'financial');
+const LEGEND = SEED.foot.slice(1);
+
+/* Changes applied to every converted row, in order (to be taught: e.g. put "-" in a column, rename, etc.)
+   Each rule: (row values array of 74, fund, class) => nothing (edit the array in place). */
+const RULES = [
+  // Software sometimes writes NaN / Infinity / #DIV/0! (e.g. % Interval MV when 0 shares are redeemed) — the client file shows 0
+  v => { for (let i = 5; i < v.length; i++) if (/^\s*(nan|-?inf(inity)?|#div\/0!?|#n\/a|#value!)\s*$/i.test(v[i])) v[i] = '0'; }
+];
+
+/* ===================== ICONS (Lucide, MIT) ===================== */
+const IC = {
+  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  settings:'<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
+  chevU:'<path d="m18 15-6-6-6 6"/>',
+  chevD:'<path d="m6 9 6 6 6-6"/>',
+  arrowR:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowL:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  bank:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  sheet:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  compare:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+  calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+};
+const ic = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+function paintIcons(root = document) { root.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = ic(el.dataset.icon, +el.dataset.size || 18); }); }
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+const plural = (n, w, pl) => `${n} ${n === 1 ? w : (pl || w + 's')}`;
+const clean = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
+const cell = v => String(v ?? '').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').slice(0, 300);   // keeps spaces exactly as in the file
+const safeId = v => /^[A-Za-z0-9_-]{1,40}$/.test(String(v || '')) ? String(v) : uid();
+const up = s => String(s ?? '').trim().toUpperCase();
+const sameId = (a, b) => up(a).replace(/^0+(?=.)/, '') === up(b).replace(/^0+(?=.)/, '');
+const fkey = f => up(f.code);
+const K = { data: 'cgt.data', tok: 'cgt.tok', btok: 'cgt.btok', teamKey: 'cgt.teamKey', name: 'cgt.name', fail: 'cgt.fail' };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('This browser\'s storage is full', true); } };
+const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
+const fmtD = iso => iso ? iso.split('-').reverse().join('-') : '';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayKey = () => iso(new Date());
+let DAY = todayKey();
+const longDate = () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function prevBizDay() { const d = new Date(); do { d.setDate(d.getDate() - 1); } while (d.getDay() === 0 || d.getDay() === 6); return iso(d); }
+const pn = s => { const t = String(s ?? '').replace(/[,\s% ]/g, ''); if (t === '' || t === '-') return null; const n = Number(t); return isFinite(n) ? n : null; };
+const show = s => { const t = String(s ?? '').trim(); return t === '' ? '—' : t; };
+const faMeta = id => CONFIG.fas.find(x => x.id === id) || CONFIG.fas[0];
+const faStyle = id => { const t = faMeta(id); return `--g:${t.g};--gs:${t.gs};--on:${t.on};--mute:${t.mute};--glass:${t.glass};--trk:${t.trk};--gb:${t.gb}`; };
+
+/* ===================== DATA ===================== */
+// data = { funds:[{id,fa,code,name,person,classes:[{id,code,isin,blk}]}],
+//          days:{ 'YYYY-MM-DD': { valDate, uploads:{ FUNDCODE:{at,by,file,rows:[{cid,isin,v:[74]}],warn:[]} }, yest:{at,by,file,map:{key:[8]}} } } }
+/* Fund type: E = Equity, B = Bond, BE = Bond + Equity. Auto-set from the 30-11 client file (funds with "-" in Total No of Baskets = Bond). */
+const TYPES = { E: 'Equity', B: 'Bond', BE: 'Bond + Equity' };
+const SEED_TYPE = Object.fromEntries(SEED.funds.map(f => [f.code.toUpperCase(), f.type]));
+/* Bond funds: exactly as in the 30-11 client file, " -   " goes in Total No of Baskets, Interval 1–8 Number of Baskets and
+   Interval 1 No. of Shares Redeemed — even if the software or the Basket Calculator gave a figure. */
+const DASH = ' -   ', DASH_COLS = [5, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+const dashFor = f => f.type === 'B';
+function seedFunds() {
+  return SEED.funds.map(f => ({ id: uid(), fa: f.fa, code: f.code, name: f.name, person: '', type: f.type || 'E',
+    classes: f.classes.map(([c, i, b, s]) => ({ id: uid(), code: clean(c, 20), isin: clean(i, 20).toUpperCase(), blk: clean(b, 30), spb: cleanNum(s) })) }));
+}
+function emptyData() { return { version: 1, rev: uid(), updatedAt: new Date().toISOString(), funds: seedFunds(), days: {}, colors: {}, settings: { ...DEF_SET } }; }
+const cleanNum = v => { const s = String(v ?? '').replace(/[,\s]/g, ''); return /^\d+(\.\d+)?$/.test(s) ? s : ''; };
+/* Team-wide switches (Settings). While a development is NOT done, the converter adds the missing columns with 0. */
+const DEF_SET = { bnyId: false, bnyCop: false, iv8: false, altMap: true, ssbCop: false };
+// (older versions had one "copId" switch for both — it is carried over to both new switches)
+const cleanSet = s => { s = s && typeof s === 'object' ? s : {}; const old = s.copId === true;
+  return { bnyId: s.bnyId === undefined ? old : s.bnyId === true, bnyCop: s.bnyCop === undefined ? old : s.bnyCop === true, iv8: s.iv8 === true, altMap: s.altMap === undefined ? true : s.altMap === true, ssbCop: s.ssbCop === true }; };
+const arr = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x === 'object');
+function cleanDay(v) {
+  v = v && typeof v === 'object' ? v : {};
+  const uploads = {};
+  Object.entries(v.uploads && typeof v.uploads === 'object' ? v.uploads : {}).slice(0, 300).forEach(([k, u]) => {
+    if (!u || typeof u !== 'object') return;
+    uploads[up(k).slice(0, 40)] = { at: clean(u.at, 40), by: clean(u.by, 60), file: clean(u.file, 200),
+      warn: (Array.isArray(u.warn) ? u.warn : []).slice(0, 60).map(w => clean(w, 400)), note: (Array.isArray(u.note) ? u.note : []).slice(0, 60).map(w => clean(w, 400)),
+      bw: (Array.isArray(u.bw) ? u.bw : []).slice(0, 120).map(w => clean(w, 400)),
+      map: Array.isArray(u.map) ? u.map.slice(0, 20).map(x => Number.isInteger(+x) && +x >= 0 && +x <= IV ? +x : 0) : null,
+      rows: arr(u.rows).slice(0, 60).map(r => ({ cid: safeId(r.cid), isin: clean(r.isin, 20).toUpperCase(),
+        v: [...Array(NC)].map((_, i) => cell(Array.isArray(r.v) ? r.v[i] : '')),
+        o: [...Array(13)].map((_, i) => cell(Array.isArray(r.o) ? r.o[i] : (Array.isArray(r.v) ? r.v[5 + i] : ''))),
+        o18: cell(r.o18 !== undefined ? r.o18 : (Array.isArray(r.v) ? r.v[18] : '')),
+        file: clean(r.file !== undefined ? r.file : u.file, 200), at: clean(r.at !== undefined ? r.at : u.at, 40), by: clean(r.by !== undefined ? r.by : u.by, 60),
+        w: (Array.isArray(r.w) ? r.w : []).slice(0, 30).map(x => clean(x, 400)), n: (Array.isArray(r.n) ? r.n : []).slice(0, 30).map(x => clean(x, 400)) })) };
+  });
+  let yest = null;
+  if (v.yest && typeof v.yest === 'object' && v.yest.map && typeof v.yest.map === 'object') {
+    const map = {}; Object.entries(v.yest.map).slice(0, 2000).forEach(([k, a]) => { map[clean(k, 60).toUpperCase()] = [...Array(IV)].map((_, i) => cell(Array.isArray(a) ? a[i] : '')); });
+    yest = { at: clean(v.yest.at, 40), by: clean(v.yest.by, 60), file: clean(v.yest.file, 200), map };
+  }
+  let baskets = null;
+  if (v.baskets && typeof v.baskets === 'object' && Array.isArray(v.baskets.items)) baskets = { at: clean(v.baskets.at, 40), by: clean(v.baskets.by, 60), src: v.baskets.src === 'excel' ? 'excel' : 'live', file: clean(v.baskets.file, 200),
+    items: arr(v.baskets.items).slice(0, 2000).map(x => ({ client: clean(x.client, 60), fund: clean(x.fund, 40), code: clean(x.code, 20), isin: clean(x.isin, 20).toUpperCase(), spb: +x.spb > 0 ? +x.spb : 0, so: +x.so > 0 ? +x.so : 0,
+      nav: clean(x.nav, 30), total: Number.isFinite(+x.total) ? +x.total : 0, valDate: /^\d{4}-\d{2}-\d{2}$/.test(x.valDate || '') ? x.valDate : '',
+      ivs: arr(x.ivs).slice(0, 12).map(y => ({ pct: y.pct === null || y.pct === undefined || y.pct === '' ? null : +y.pct, v: Number.isFinite(+y.v) ? +y.v : 0 })) })) };
+  return { valDate: /^\d{4}-\d{2}-\d{2}$/.test(v.valDate || '') ? v.valDate : '', uploads, yest, baskets };
+}
+function normalize(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.funds)) d = emptyData();
+  const days = {};
+  Object.keys(d.days && typeof d.days === 'object' ? d.days : {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-CONFIG.keepDays).forEach(k => days[k] = cleanDay(d.days[k]));
+  const out = { version: 1, rev: clean(d.rev, 40) || uid(), updatedAt: clean(d.updatedAt, 40) || new Date().toISOString(), updatedBy: clean(d.updatedBy, 60),
+    funds: arr(d.funds).slice(0, 500).map(f => ({ id: safeId(f.id), fa: CONFIG.fas.some(x => x.id === f.fa) ? f.fa : CONFIG.fas[0].id,
+      code: clean(f.code, 40), name: clean(f.name, 160), person: clean(f.person, 60), type: TYPES[f.type] ? f.type : (SEED_TYPE[up(f.code)] || 'E'),
+      classes: arr(f.classes).slice(0, 60).map(k => ({ id: safeId(k.id), code: clean(k.code, 20), isin: clean(k.isin, 20).toUpperCase(), blk: clean(k.blk, 30), spb: cleanNum(k.spb) })) })),
+    days, settings: cleanSet(d.settings) };
+  out.colors = assignColors(out, d.colors);
+  return out;
+}
+const PC = [['#fffcf0','#f3e3a6','#7a5b00','#e8c547'],['#f4f9ff','#c6def5','#0b4f8a','#5aa6e8'],['#f3fbf6','#bfe5cb','#14652f','#4fbf73'],['#fff5f7','#f4cbd4','#8a1c33','#ea7a93'],
+  ['#f8f5ff','#d9cdf7','#4b2a9b','#9b7be8'],['#fff8f1','#f5d5b5','#8a4300','#f0a35c'],['#f1fbfb','#bfe6e6','#0b5f5f','#3fb8b8'],['#f9fbef','#dce5b5','#55600b','#a9bb3e'],
+  ['#fdf5fd','#efcdf1','#7a1f82','#d176da'],['#fff5f5','#f6c7c7','#8a1c1c','#e86a6a'],['#f5f7ff','#cdd8f8','#1d3b9e','#6d8ff0'],['#f7f8fa','#d5dbe4','#334155','#94a3b8']];
+function assignColors(d, prev) {
+  const colors = {}, used = new Set(), people = [...new Set(d.funds.map(f => f.person).filter(Boolean))];
+  if (prev && typeof prev === 'object') people.forEach(n => { const i = prev[n]; if (Number.isInteger(i) && i >= 0 && i < PC.length && !used.has(i)) { colors[n] = i; used.add(i); } });
+  people.filter(n => colors[n] === undefined).sort().forEach(n => { let i = 0; while (used.has(i) && i < PC.length) i++; if (i >= PC.length) i = Object.keys(colors).length % PC.length; colors[n] = i; used.add(i); });
+  return colors;
+}
+const pStyle = p => { const i = p && data.colors ? data.colors[p] : undefined; if (i === undefined) return ''; const c = PC[i]; return `--pbg:${c[0]};--pbd:${c[1]};--ptx:${c[2]};--pac:${c[3]}`; };
+const FD = (d, id) => d.funds.find(x => x.id === id);
+const today = () => data.days[DAY] || { valDate: '', uploads: {}, yest: null };
+const dayOf = (d, k) => (d.days[k] = d.days[k] || { valDate: '', uploads: {}, yest: null });
+const upOf = f => today().uploads[fkey(f)];
+const fundsOf = fa => data.funds.filter(f => f.fa === fa);
+const ordered = () => CONFIG.fas.flatMap(x => fundsOf(x.id));
+const haveCids = f => { const u = upOf(f); return new Set(u ? u.rows.map(r => r.cid) : []); };
+const missingOf = f => { const s = haveCids(f); return f.classes.filter(k => !s.has(k.id)); };
+const isPending = f => f.classes.length > 0 && missingOf(f).length > 0;     // a fund is done only when EVERY class has its row
+
+let data = normalize(lsGet(K.data, null));
+
+/* ===================== READ FILES ===================== */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function readRows(file) {
+  if (file.size > 25e6) throw new Error('file is larger than 25 MB');
+  if (/\.xlsx?$/i.test(file.name)) {
+    if (!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }).map(r => r.map(String));
+  }
+  const buf = await file.arrayBuffer(); let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1252').decode(buf); }
+  return parseCSV(text.replace(/^﻿/, ''));
+}
+
+/* ===================== CONVERT one software CSV → fixed 74-column rows ===================== */
+const nz = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const ALIAS = { 0: ['classcode', 'class', 'shareclass', 'classid', 'shareclasscode'], 1: ['fundcode', 'fundid', 'fund', 'accountnumber', 'accountno', 'fundno', 'portfolio', 'portfoliocode'],
+  2: ['fundname', 'name', 'accountname', 'fundlongname'], 3: ['fundisin', 'isin', 'classisin', 'shareclassisin'], 4: ['blkfundcode', 'blkcode', 'blkticker', 'ticker', 'bloombergticker'] };
+const TARGET = HEAD.map((h, i) => [...new Set([nz(h), ...(ALIAS[i] || [])])]);
+function findHeader(rows) {
+  let best = -1, score = 0;
+  rows.slice(0, 40).forEach((r, i) => { const set = new Set(r.map(nz)); const s = TARGET.filter(t => t.some(x => set.has(x))).length; if (s > score) { score = s; best = i; } });
+  return score >= 3 ? best : -1;
+}
+const colMap = hrow => { const hn = hrow.map(nz); return TARGET.map(t => { for (const x of t) { const j = hn.indexOf(x); if (j >= 0) return j; } return -1; }); };
+function bodyRows(rows, h) {
+  return rows.slice(h + 1).filter(r => r.filter(c => String(c).trim() !== '').length >= 3 && !/^\s*disclaimer/i.test(r[0] || ''));
+}
+function convert(fund, rows, h, cm) {
+  const missing = cm.map((j, i) => (j < 0 && i > 4 ? HEAD[i].trim() : null)).filter(Boolean);
+  if (missing.length > (NC - 5) / 2) return { fatal: `only ${NC - 5 - missing.length} of ${NC - 5} report columns were found — is this the CGT estimate CSV?` };
+  let body = bodyRows(rows, h);
+  if (cm[M.fund] >= 0) body = body.filter(r => sameId(r[cm[M.fund]], fund.code));
+  if (!body.length) return { fatal: `no rows for fund ${fund.code} in this file` };
+  const warn = [], out = [], used = new Set();
+  body.forEach((r, n) => {
+    let k = null;
+    if (cm[M.isin] >= 0) k = fund.classes.find(c => c.isin && c.isin === up(r[cm[M.isin]]));
+    if (!k && cm[M.cls] >= 0) k = fund.classes.find(c => sameId(c.code, r[cm[M.cls]]));
+    if (!k && cm[M.isin] < 0 && cm[M.cls] < 0) k = fund.classes[n];
+    if (!k || used.has(k.id)) { warn.push(`Row ${n + 1}${cm[M.isin] >= 0 ? ' (ISIN ' + clean(r[cm[M.isin]], 20) + ')' : ''} does not match a class of ${fund.code} — skipped`); return; }
+    used.add(k.id);
+    const v = cm.map(j => (j < 0 ? '' : cell(r[j])));
+    v[M.cls] = k.code; v[M.fund] = fund.code; v[M.name] = fund.name; v[M.isin] = k.isin; v[M.blk] = k.blk;
+    RULES.forEach(rule => { try { rule(v, fund, k); } catch (e) {} });
+    out.push({ cid: k.id, isin: k.isin, v, o: v.slice(5, 18), o18: v[18] });
+  });
+  if (missing.length) warn.push(`Not in file, left blank: ${missing.join(', ')}`);
+  return { rows: out, warn, map: null };
+}
+/* ===================== CONVERT the raw software file ("Classwise CGT - Fundwise") =====================
+   Raw file: 7 info/blank rows, header, one row per class, then a formatted duplicate row → only real class rows are kept.
+   Output = the fixed 74-column layout:
+   · Class Code added first (from the fund master, matched by Fund ISIN → BLK code → No. of shares per basket)
+   · Fund ISIN and BLK code always written from the master (missing or wrong ones are fixed and listed as notes)
+   · Every interval gets "Total CGT ID" and "Total CGT COP" before "Total CGT in Base Currency" (0 until COP/IDR development is done)
+   · Intervals the software does not give yet (6, 7, 8) are added with 0 (until Interval 8 development is done) */
+const SOFT_FIXED = [[1, ['fundcode']], [2, ['fundname']], [3, ['fundisin', 'isin']], [4, ['blkfundcode', 'blkcode', 'blkticker']], [5, ['totalnoofbaskets']],
+  [6, ['noofsharesperbasket']], [7, ['basecurrency']], [8, ['navbaseccy', 'nav']], [9, ['mvbasketusd', 'mvbasket']]];
+const ALT_POS = [2, 3, 6, 7, 8];   // 30-11 placement: software 1%, 2%, 5%, 10%, 50% → Interval 2, 3, 6, 7, 8
+/* Fund ID + NAV → fund and class, using today's Basket Calculator figures (the pair is unique) */
+function navMap(fileFund, navStr, sn) {
+  if (!sn) return { err: 'Basket Calculator figures are not loaded today — connect it (top bar) or upload the Basket Excel, then upload again' };
+  const nav = pn(navStr); if (nav === null) return { err: 'no NAV (Base CCY) in the file' };
+  if (!fileFund) return { err: 'no Fund Code in the file' };
+  const dp = Math.min(6, (String(navStr).split('.')[1] || '').length), rnd = x => Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+  const byCode = data.funds.filter(f => sameId(f.code, fileFund));
+  if (!byCode.length) return { err: `Fund ID ${fileFund} is not in the Fund master — add it there first` };
+  const isins = new Set(byCode.flatMap(f => f.classes.map(c => c.isin)));
+  const pool = sn.items.filter(x => sameId(x.fund, fileFund) || (x.isin && isins.has(x.isin)));
+  if (!pool.length) return { err: `Fund ID ${fileFund} has no figures in today's Basket Calculator` };
+  const hits = pool.filter(x => pn(x.nav) !== null && rnd(pn(x.nav)) === rnd(nav));
+  if (!hits.length) return { err: `NAV ${navStr} does not match fund ${fileFund} in the Basket Calculator (today's NAV: ${[...new Set(pool.map(x => x.nav))].join(', ')})` };
+  if (hits.length > 1) return { err: `NAV ${navStr} matches ${hits.length} classes of fund ${fileFund} in the Basket Calculator — cannot tell which one` };
+  const it = hits[0]; let f = null, k = null;
+  if (it.isin) for (const ff of data.funds) { const kk = ff.classes.find(c => c.isin === it.isin); if (kk) { f = ff; k = kk; break; } }
+  if (!k && byCode.length === 1) {
+    f = byCode[0]; const bySpb = f.classes.filter(c => pn(c.spb) === it.spb);
+    k = f.classes.find(c => sameId(c.code, it.code) && (!it.isin)) || (f.classes.length === 1 ? f.classes[0] : null) || (bySpb.length === 1 ? bySpb[0] : null);
+  }
+  if (!k) return { err: it.isin ? `the Basket Calculator class with ISIN ${it.isin} (fund ${fileFund}) is not in the Fund master — add it there` : `fund ${fileFund}, NAV ${navStr}: class not found in the Fund master` };
+  return { f, k, it };
+}
+function navMatch(fund, navStr, sn) {
+  if (!sn) return { err: 'no ISIN in file and Basket Calculator figures are not loaded — cannot tell the class (load them, then Re-check)' };
+  const nav = pn(navStr), dp = Math.min(6, (String(navStr).split('.')[1] || '').length), rnd = x => Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+  const isins = new Set(fund.classes.map(c => c.isin));
+  const cands = sn.items.filter(x => (x.isin && isins.has(x.isin)) || (!x.isin && sameId(x.fund, fund.code))).filter(x => pn(x.nav) !== null && rnd(pn(x.nav)) === rnd(nav));
+  if (!cands.length) return { err: `NAV ${navStr} does not match any class of ${fund.code} in today's Basket Calculator figures` };
+  const ks = [...new Set(cands.map(x => fund.classes.find(c => (x.isin && c.isin === x.isin) || (!x.isin && sameId(c.code, x.code)))).filter(Boolean))];
+  if (ks.length !== 1) return { err: `NAV ${navStr} matches ${cands.length} classes of ${fund.code} — cannot tell which one` };
+  return { k: ks[0], nav: navStr };
+}
+function isSoftware(hrow) { const hn = hrow.map(nz); return hn.includes('fundisin') && !hn.includes('classcode') && hn.some(x => /^interval\d+noofsharesredeemed$/.test(x)); }
+function convertSoftware(fund, rows, h, sn) {
+  const S = data.settings, hn = rows[h].map(nz);
+  const find = (...names) => { for (const n of names) { const j = hn.indexOf(n); if (j >= 0) return j; } return -1; };
+  const fx = Object.fromEntries(SOFT_FIXED.map(([t, names]) => [t, find(...names)]));
+  const nIv = Math.max(0, ...hn.map(x => { const m = x.match(/^interval(\d+)noofsharesredeemed$/); return m ? +m[1] : 0; }));
+  const ivc = i => ({ nb: find(`interval${i}numberofbaskets`), sh: find(`interval${i}noofsharesredeemed`), inr: find(`interval${i}totalcgtinr`), br: find(`interval${i}totalcgtbr`, `interval${i}totalcgtbrl`),
+    id: find(`interval${i}totalcgtid`, `interval${i}totalcgtidr`), cop: find(`interval${i}totalcgtcop`),
+    base: hn.findIndex(x => new RegExp(`^interval${i}totalcgt.*basecurrency$`).test(x)), pct: find(`interval${i}totalcgtintervalmv`) });
+  const alt = S.altMap && nIv <= ALT_POS.length, fill = alt ? '' : '0';
+  const has = (r, j) => j >= 0 && String(r[j] ?? '').trim() !== '';
+  let body = rows.slice(h + 1).filter(r => has(r, fx[1]) || has(r, fx[3]));          // drops blank rows and the formatted duplicate row
+  if (fx[1] >= 0) body = body.filter(r => sameId(r[fx[1]], fund.code));
+  if (!body.length) return { fatal: `no rows for fund ${fund.code} in this file` };
+  if (!nIv) return { fatal: 'no interval columns found in this file' };
+  const warn = [], note = [], out = [], used = new Set(), abort = [];
+  body.forEach((r, n) => {
+    const rIsin = fx[3] >= 0 ? up(r[fx[3]]) : '', rBlk = fx[4] >= 0 ? up(r[fx[4]]) : '', rSpb = fx[6] >= 0 ? pn(r[fx[6]]) : null;
+    // Class is found ONLY by Fund ID + NAV in today's Basket Calculator figures (both unique). No match → the whole file is aborted.
+    const navStr = fx[8] >= 0 ? cell(r[fx[8]]).trim() : '', fid = fx[1] >= 0 ? cell(r[fx[1]]).trim() : fund.code;
+    const m = navMap(fid, navStr, sn);
+    if (m.err) { abort.push(`Row ${n + 1}: ${m.err}`); return; }
+    if (m.f.id !== fund.id) { abort.push(`Row ${n + 1}: Fund ID ${fid} + NAV ${navStr} belongs to fund ${m.f.code}, not ${fund.code}`); return; }
+    const k = m.k;
+    if (used.has(k.id)) { abort.push(`Row ${n + 1}: class ${k.code} of ${fund.code} appears twice in the file (same NAV ${navStr})`); return; }
+    used.add(k.id);
+    note.push(`Class ${k.code}: mapped by Fund ID ${fid} + NAV ${navStr} (Basket Calculator)`);
+    if (rIsin !== k.isin) note.push(`Class ${k.code}: Fund ISIN ${rIsin ? `"${rIsin}" corrected` : 'was blank, filled'} → ${k.isin}`);
+    if (rBlk !== up(k.blk) && k.blk) note.push(`Class ${k.code}: BLK code ${rBlk ? `"${rBlk}" corrected` : 'was blank, filled'} → ${k.blk}`);
+    const v = Array(NC).fill(fill);
+    for (let t = 1; t <= 9; t++) v[t] = fx[t] >= 0 ? cell(r[fx[t]]) : '';
+    for (let s = 1; s <= nIv; s++) {
+      const t = alt ? ALT_POS[s - 1] : s; if (!t || t > IV) continue;
+      const c = ivc(s), b = 18 + (t - 1) * 7, g = (j, dflt) => (j >= 0 ? cell(r[j]) : dflt);
+      v[9 + t] = g(c.nb, '0');
+      [c.sh, c.inr, c.br].forEach((j, x) => v[b + x] = g(j, '0'));
+      v[b + 3] = g(c.id, '0'); v[b + 4] = g(c.cop, '0');
+      v[b + 5] = g(c.base, '0'); v[b + 6] = g(c.pct, '0');
+    }
+    v[M.cls] = k.code; v[M.fund] = fund.code; v[M.name] = fund.name; v[M.isin] = k.isin; v[M.blk] = k.blk;
+    RULES.forEach(rule => { try { rule(v, fund, k); } catch (e) {} });
+    out.push({ cid: k.id, isin: k.isin, v, o: v.slice(5, 18), o18: v[18] });
+  });
+  if (abort.length) return { fatal: abort.join(' · ') };
+  const noIdCop = [...Array(nIv)].some((_, i) => { const c = ivc(i + 1); return c.id < 0 || c.cop < 0; });
+  const noCop = [...Array(nIv)].some((_, i) => ivc(i + 1).cop < 0);
+  if (fund.fa === 'SSB') {
+    if (S.ssbCop && noCop) warn.push('"SSB: COP development done" is ticked, but this file has no COP columns — they were filled with 0');
+    if (nIv < IV) warn.push(`This SSB file has only ${nIv} intervals — the rest were filled`);
+  } else {
+    const noId = [...Array(nIv)].some((_, i) => ivc(i + 1).id < 0);
+    if (S.bnyId && noId) warn.push('"BNY: IDR development done" is ticked, but this file has no "Total CGT ID" columns — they were filled with 0');
+    if (S.bnyCop && noCop) warn.push('"BNY: COP development done" is ticked, but this file has no "Total CGT COP" columns — they were filled with 0');
+    if (S.iv8 && nIv < IV) warn.push(`"BNY: Interval 8 development done" is ticked, but this file has only ${nIv} intervals — the rest were filled`);
+  }
+  if (nIv > IV) warn.push(`File has ${nIv} intervals — only the first ${IV} are used`);
+  return { rows: out, warn, note, map: [...Array(Math.min(nIv, alt ? ALT_POS.length : IV))].map((_, i) => (alt ? ALT_POS[i] : i + 1)) };
+}
+
+/* ===================== BASKET CALCULATOR figures =====================
+   Total No of Baskets, No of shares per Basket, NAV, every Interval Number of Baskets → taken from the Basket Calculator (same maths:
+   ROUND(shares outstanding ÷ shares per basket), interval = ROUND(total × %)). MV Basket (USD) = NAV × No of shares per Basket.
+   Whenever the software file had a different figure, it is overridden and a warning is shown. */
+const xlRound = (x, dp = 0) => { const f = Math.pow(10, dp); return Math.sign(x) * Math.round(Number((Math.abs(x) * f).toPrecision(15))) / f; };
+// exact decimal multiplication (no floating-point dust like 16183896914.831299)
+function mul(a, b) {
+  const dec = x => { const t = String(x ?? '').replace(/[,\s]/g, ''); if (!/^-?\d+(\.\d+)?$/.test(t)) return null; const neg = t[0] === '-', [i, f = ''] = t.replace('-', '').split('.'); return { n: BigInt(i + f) * (neg ? -1n : 1n), d: f.length }; };
+  const A = dec(a), B = dec(b);
+  if (!A || !B) { const x = pn(a) * pn(b); return isFinite(x) ? String(+x.toFixed(6)) : ''; }
+  const n = A.n * B.n, d = A.d + B.d, neg = n < 0n, s = (neg ? -n : n).toString().padStart(d + 1, '0');
+  let r = d ? s.slice(0, -d) + '.' + s.slice(-d) : s; if (d) r = r.replace(/0+$/, '').replace(/\.$/, '');
+  return (neg ? '-' : '') + r;
+}
+const LEG_POS = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 10: 7, 50: 8 };   // client legend: Interval 1 = Default, 2 = 1%, 3 = 2%, 4 = 3%, 5 = 4%, 6 = 5%, 7 = 10%, 8 = 50%
+function basketSnapshot(bd) {
+  const items = [];
+  arr(bd && bd.clients).forEach(c => arr(c.funds).forEach(f => arr(f.classes).forEach(k => {
+    const d = k.days && k.days[DAY], spb = +k.spb; if (!d || !(spb > 0) || !(+d.so > 0)) return;
+    const def = c.framework === 'default' ? (k.defB !== null && k.defB !== undefined && k.defB !== '' && +k.defB >= 0 ? +k.defB : (+c.defB >= 0 && c.defB !== '' && c.defB !== null && c.defB !== undefined ? +c.defB : 1)) : null;
+    const ints = [...new Set((Array.isArray(k.intervals) ? k.intervals : []).map(Number).filter(x => x > 0 && x <= 100))].sort((a, b) => a - b);
+    const total = xlRound(+d.so / spb, 0), ivs = ints.map(p => ({ pct: p, v: xlRound(total * p / 100, 0) }));
+    if (def !== null) ivs.unshift({ pct: null, v: def });
+    items.push({ client: clean(c.name, 60), fund: clean(f.fundId, 40), code: clean(k.code, 20), isin: up(k.isin), spb, so: +d.so, nav: clean(d.navStr, 30) || String(d.nav), total, valDate: d.valDate || '', ivs });
+  })));
+  return items;
+}
+const basketConn = () => { const b = lsGet(K.btok, null); return b && b.t ? b : null; };
+const snap = () => today().baskets;
+const bk = { at: 0, err: '', busy: false };       // this computer's last live fetch
+async function fetchBaskets(quiet) {
+  const b = basketConn(); if (!b) throw new Error('This computer is not connected to the Basket Calculator yet — click "Connect Basket Calculator" and enter the team PIN once');
+  const r = await ghGet(gh({ owner: b.owner, repo: b.repo, branch: b.branch, path: b.path, token: b.t }));
+  if (!r.data) throw new Error('The Basket Calculator has no data yet');
+  const items = basketSnapshot(r.data), at = new Date().toISOString(), by = localStorage.getItem(K.name) || '';
+  bk.at = Date.now(); bk.err = '';
+  if (!items.length) throw new Error('The Basket Calculator has no figures saved for today yet');
+  const old = snap(), changed = !old || old.src !== 'live' || JSON.stringify(old.items) !== JSON.stringify(items);
+  if (changed) commit(d => { dayOf(d, DAY).baskets = { at, by, src: 'live', file: '', items }; }, quiet ? '' : `Basket Calculator: ${items.length} classes fetched for today`);
+  else if (!quiet) toast(`Basket Calculator: already up to date (${items.length} classes)`);
+  return { items, changed };
+}
+/* Automatic: when the page opens, every 5 minutes, when you come back to the tab, before every upload, and with the "Baskets" button */
+async function autoBaskets(force, quiet = true) {
+  if (!basketConn() || bk.busy) { setBk(); return; }
+  if (!force && Date.now() - bk.at < 60000) return;
+  bk.busy = true; setBk();
+  try { const r = await fetchBaskets(quiet); if (r.changed) reapplyAll(true); }
+  catch (e) { bk.err = e.message; if (!quiet) toast(e.message, true); }
+  bk.busy = false; setBk(); if (ui.page === 'home') render();
+}
+function setBk() {
+  const el = $('#bkBtn'); if (!el) return; const s = snap();
+  el.className = 'sync ' + (!basketConn() ? (s ? 'synced' : 'error') : bk.busy ? 'saving' : bk.err ? 'error' : s ? 'synced' : 'pending');
+  el.querySelector('.t').textContent = !basketConn() ? (s ? `Baskets · ${s.src === 'excel' ? 'Excel' : 'shared'} ${fmtTime(s.at)}` : 'Connect Basket Calculator') : bk.busy ? 'Baskets · fetching…' : bk.err ? 'Baskets · error' : s ? `Baskets · ${fmtTime(s.at)}` : 'Baskets · none today';
+  el.title = bk.err || (basketConn() ? 'Fetched automatically every 5 minutes — click to fetch now' : 'Click to connect this computer to the Basket Calculator (team PIN, once)');
+}
+async function handleBasketFile(file) {
+  let rows; try { rows = await readRows(file); } catch (e) { toast(`${file.name}: could not read`, true); return; }
+  const h = rows.findIndex(r => r.map(nz).includes('totalnumberofbaskets'));
+  if (h < 0) { toast(`${file.name}: this is not the Basket Calculator Excel (no "Total Number of Baskets" column)`, true); return; }
+  const hd = rows[h], hn = hd.map(nz), at = hn.indexOf.bind(hn);
+  const c = { fund: at('fundid'), code: at('classcode'), vd: at('valdate'), spb: at('numberofsharesperbasket'), nav: at('navpershare'), total: at('totalnumberofbaskets'), so: at('sharesoutstanding') };
+  const iv = hn.map((x, j) => (/^interval\d+/.test(x) ? j : -1)).filter(j => j > c.total);
+  const items = [];
+  rows.slice(h + 1).forEach(r => {
+    const fund = clean(r[c.fund], 40); if (!fund || !(pn(r[c.spb]) > 0)) return;
+    const vdm = String(r[c.vd] || '').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    items.push({ client: file.name, fund, code: clean(r[c.code], 20), isin: '', spb: pn(r[c.spb]), so: c.so >= 0 ? pn(r[c.so]) || 0 : 0, nav: clean(r[c.nav], 30), total: pn(r[c.total]) || 0, valDate: vdm ? `${vdm[3]}-${vdm[2]}-${vdm[1]}` : '',
+      ivs: iv.filter(j => String(r[j] ?? '').trim() !== '').map(j => { const lab = String(hd[j]), m = lab.match(/\((\d+(?:\.\d+)?)%\)/); return { pct: /default/i.test(lab) ? null : m ? +m[1] : undefined, v: pn(r[j]) || 0 }; }) });
+  });
+  if (!items.length) { toast(`${file.name}: no rows found`, true); return; }
+  const t = new Date().toISOString(), by = localStorage.getItem(K.name) || '';
+  // several Basket Calculator files (one per client) can be loaded — they are added together
+  commit(d => { const day = dayOf(d, DAY), old = day.baskets && day.baskets.src === 'excel' ? day.baskets.items.filter(x => x.client !== file.name) : [];
+    day.baskets = { at: t, by, src: 'excel', file: [...new Set([...old.map(x => x.client), file.name])].join(', '), items: [...old, ...items] }; }, `${file.name}: ${items.length} classes loaded`);
+  reapplyAll();
+}
+function findItem(items, fund, k) {
+  let it = k.isin && items.find(x => x.isin && x.isin === k.isin); if (it) return it;
+  const same = items.filter(x => sameId(x.fund, fund.code) && !x.isin); if (!same.length) return null;
+  it = same.find(x => sameId(x.code, k.code)); if (it) return it;
+  if (same.length === 1 && fund.classes.length === 1) return same[0];
+  const bySpb = same.filter(x => k.spb && x.spb === pn(k.spb)); return bySpb.length === 1 ? bySpb[0] : null;
+}
+function applyBaskets(fund, k, row, map, sn) {
+  const v = row.v;
+  if (row.o18 === undefined) row.o18 = v[18];                             // Interval 1 shares redeemed as given by the file (before any "-")
+  for (let j = 0; j < 13; j++) v[5 + j] = row.o[j];                       // start again from the software file's own figures
+  v[18] = row.o18;
+  const w = basketsInto(fund, k, row, map, sn);
+  if (dashFor(fund)) DASH_COLS.forEach(j => { v[j] = DASH; });          // bond fund: "-" wins, as in the client file
+  return w;
+}
+function basketsInto(fund, k, row, map, sn) {
+  const v = row.v, w = [], bond = dashFor(fund);
+  if (!sn) return [`Class ${k.code}: Basket Calculator figures not loaded today — software file's figures kept`];
+  const it = findItem(sn.items, fund, k);
+  if (!it) return [`Class ${k.code}: not found in today's Basket Calculator figures — software file's figures kept`];
+  const set = (j, val, label, tol = 0) => {
+    if (bond && DASH_COLS.includes(j)) return;                             // will be "-" anyway
+    const a = pn(v[j]), b = pn(val), diff = a === null || b === null ? String(v[j]).trim() !== String(val).trim() : Math.abs(a - b) > tol + 1e-9;
+    if (diff) w.push(`Class ${k.code} · ${label}: file "${show(v[j])}" → overridden with ${val} (Basket Calculator)`);
+    v[j] = String(val);
+  };
+  set(5, it.total, 'Total No of Baskets');
+  // Bond funds: No of shares per Basket = the class's SHARES OUTSTANDING (the whole class is one basket)
+  const spbV = bond ? it.so : it.spb;
+  if (bond && !(spbV > 0)) w.push(`Class ${k.code}: Basket Calculator has no shares outstanding for this bond class — file value kept`);
+  else set(6, spbV, bond ? 'No of shares per Basket (bond fund = shares outstanding)' : 'No of shares per Basket');
+  set(8, it.nav, 'NAV (Base CCY)');
+  set(9, mul(it.nav, bond && spbV > 0 ? spbV : (bond ? v[6] : it.spb)), `MV Basket (USD) = NAV × ${bond ? 'shares outstanding' : 'shares per basket'}`, 0.01);
+  if (!bond && k.spb && pn(k.spb) !== it.spb) w.push(`Class ${k.code}: fund master has ${k.spb} shares per basket, Basket Calculator has ${it.spb} — please update the master`);
+  it.ivs.forEach((x, i) => { const t = map ? map[i] : (x.pct === null ? 1 : (LEG_POS[x.pct] || i + 1)); if (t >= 1 && t <= IV) set(9 + t, x.v, `Interval ${t} Number of Baskets`); });
+  if (!bond && map && it.ivs.length !== map.length) w.push(`Class ${k.code}: Basket Calculator has ${it.ivs.length} intervals but the software file has ${map.length} — please check`);
+  return w;
+}
+function bake(fund, res, sn) { let bw = []; res.rows.forEach(r => { const k = fund.classes.find(c => c.id === r.cid); if (k) bw = bw.concat(applyBaskets(fund, k, r, res.map, sn)); }); return bw; }
+/* Move the software intervals of an already-uploaded file to where the CURRENT setting wants them
+   (the 5-interval BNY files: 1–5 → 1–5, or as in the 30-11 client file 1%→2, 2%→3, 5%→6, 10%→7, 50%→8). */
+function replace5(u) {
+  if (!Array.isArray(u.map) || !u.map.length || u.map.length > ALT_POS.length) return;
+  const n = u.map.length, alt = data.settings.altMap, want = [...Array(n)].map((_, i) => (alt ? ALT_POS[i] : i + 1));
+  if (want.every((t, i) => t === u.map[i])) return;
+  const fill = alt ? '' : '0', old = u.map;
+  u.rows.forEach(r => {
+    const v = r.v; if (r.o18 !== undefined) v[18] = r.o18;
+    const blocks = old.map(t => v.slice(18 + (t - 1) * 7, 25 + (t - 1) * 7)), bsk = old.map(t => r.o[4 + t]);
+    for (let j = 18; j < 18 + IV * 7; j++) v[j] = fill;
+    for (let t = 1; t <= IV; t++) r.o[4 + t] = fill;
+    want.forEach((t, i) => { blocks[i].forEach((x, k) => { v[18 + (t - 1) * 7 + k] = x; }); r.o[4 + t] = bsk[i]; });
+    r.o18 = v[18];
+  });
+  u.map = want;
+}
+function reapplyAll(quiet) {
+  const sn = snap(), ups = today().uploads, upd = {};
+  Object.entries(ups).forEach(([code, u]) => { const f = data.funds.find(x => fkey(x) === code); if (!f) return; const c = clone(u); replace5(c); c.bw = bake(f, c, sn); upd[code] = { rows: c.rows, bw: c.bw, map: c.map }; });
+  if (!Object.keys(upd).length) return;
+  commit(d => { const day = dayOf(d, DAY); Object.entries(upd).forEach(([code, x]) => { if (day.uploads[code]) Object.assign(day.uploads[code], x); }); }, quiet ? '' : `Today's uploads re-checked against the Basket Calculator`);
+}
+/* Upload one or many CSVs (any order, any fund). Software files are routed by the Fund ID inside the file and each row's class is
+   found by Fund ID + NAV in today's Basket Calculator figures. A file that cannot be fully mapped is ABORTED — nothing from it is saved. */
+/* .zip support (no extra library): reads the zip's file list and inflates each CSV with the browser's own DecompressionStream */
+async function unzip(file) {
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not a valid zip file');
+  const n = dv.getUint16(e + 10, true), out = []; let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+    if (name.endsWith('/') || /(^|\/)__MACOSX\//.test(name) || !/\.(csv|txt|xlsx?)$/i.test(name)) continue;
+    const ln = dv.getUint16(off + 26, true), lx = dv.getUint16(off + 28, true), raw = buf.subarray(off + 30 + ln + lx, off + 30 + ln + lx + csize);
+    let bytes;
+    if (method === 0) bytes = raw;
+    else if (method === 8) bytes = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else continue;
+    out.push(new File([bytes], name.split('/').pop()));
+  }
+  return out;
+}
+async function handleUploads(files, fundId) {
+  const by = localStorage.getItem(K.name) || '', at = new Date().toISOString(), results = [];
+  const expanded = [];
+  for (const f of files) {
+    if (!/\.zip$/i.test(f.name)) { expanded.push(f); continue; }
+    try { const inner = await unzip(f); if (!inner.length) results.push({ file: f.name, st: 'x', msg: 'no CSV files inside this zip' }); expanded.push(...inner); }
+    catch (e) { results.push({ file: f.name, st: 'x', msg: 'could not open the zip (' + e.message + ')' }); }
+  }
+  files = expanded.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (basketConn()) await autoBaskets(false);                              // fresh figures before mapping (skipped if fetched in the last minute)
+  const out = (file, st, msg) => results.push({ file: file.name, st, msg });
+  for (const file of files) {
+    let rows; try { rows = await readRows(file); } catch (e) { out(file, 'x', `could not read the file (${e.message || 'unknown error'})`); continue; }
+    const h = findHeader(rows);
+    if (h < 0) { out(file, 'x', 'no header row found — is this the "Classwise CGT - Fundwise" CSV?'); continue; }
+    const cm = colMap(rows[h]), soft = isSoftware(rows[h]);
+    if (soft && !snap()) { out(file, 'x', 'aborted — Basket Calculator figures are not loaded today, so Fund ID + NAV cannot be mapped. Connect it (top bar) or upload the Basket Excel, then upload again.'); continue; }
+    const codes = cm[M.fund] >= 0 ? [...new Set(bodyRows(rows, h).map(r => cell(r[cm[M.fund]]).trim()).filter(Boolean))] : [];
+    let targets;
+    if (codes.length) {
+      const unknown = codes.filter(c => !data.funds.some(f => sameId(f.code, c)));
+      if (unknown.length) { out(file, 'x', `aborted — Fund ID ${unknown.join(', ')} is not in the Fund master`); continue; }
+      targets = data.funds.filter(f => codes.some(c => sameId(c, f.code)));
+      if (fundId && !targets.some(f => f.id === fundId)) { out(file, 'x', `aborted — this file is for fund ${codes.join(', ')}, not ${FD(data, fundId).code}`); continue; }
+      if (fundId) targets = targets.filter(f => f.id === fundId);
+    } else if (fundId) targets = [FD(data, fundId)];
+    else {
+      targets = data.funds.filter(f => new RegExp(`(^|[^A-Z0-9])${f.code.replace(/[^A-Za-z0-9]/g, '')}([^A-Z0-9]|$)`, 'i').test(file.name));
+      if (!targets.length) { out(file, 'x', 'aborted — no Fund ID in the file; use the Upload button on that fund'); continue; }
+    }
+    const done = [];
+    for (const f of targets) {
+      const res = soft ? convertSoftware(f, rows, h, snap()) : convert(f, rows, h, cm);
+      if (res.fatal) { done.push({ f, fatal: res.fatal }); continue; }
+      done.push({ f, res, bw: bake(f, res, snap()) });
+    }
+    const failed = done.filter(x => x.fatal);
+    if (failed.length) { out(file, 'x', 'aborted — ' + failed.map(x => `${x.f.code}: ${x.fatal}`).join(' · ')); continue; }
+    done.forEach(({ f, res, bw }) => {
+      // MERGE by class: this file adds / replaces only the classes it contains; other classes of the fund (from other files) stay
+      const code = fkey(f), fid = f.id, map = res.map, cids = new Set(res.rows.map(r => r.cid));
+      const rows = res.rows.map(r => ({ ...r, file: file.name, at, by, w: res.warn, n: res.note || [] }));
+      commit(d => {
+        const day = dayOf(d, DAY), old = day.uploads[code], f2 = FD(d, fid) || f;
+        const all = [...(old ? old.rows.filter(r => !cids.has(r.cid)) : []), ...clone(rows)];
+        const u = { at, by, rows: all, map: map || (old && old.map) || null };
+        u.file = [...new Set(all.map(r => r.file).filter(Boolean))].join(', ');
+        u.warn = [...new Set(all.flatMap(r => r.w || []))]; u.note = [...new Set(all.flatMap(r => r.n || []))];
+        u.bw = bake(f2, u, day.baskets);
+        day.uploads[code] = u;
+      });
+      const cls = res.rows.map(r => { const k = f.classes.find(c => c.id === r.cid); return k ? k.code : '?'; }).join(', ');
+      const miss = missingOf(f), nw = res.warn.length + bw.length;
+      out(file, nw ? 'w' : 'ok', `→ ${faMeta(f.fa).short} · ${f.code} · class ${cls}${soft ? ' (mapped by Fund ID + NAV)' : ''} · ${miss.length ? `${f.classes.length - miss.length} of ${f.classes.length} classes in, waiting for ${miss.map(k => k.code).join(', ')}` : 'fund complete'}${nw ? ` · ${plural(nw, 'warning')} — see the fund` : ''}`);
+    });
+  }
+  showResults(results);
+}
+function showResults(results) {
+  if (!results.length) return;
+  const n = s => results.filter(r => r.st === s).length;
+  if (results.length === 1 && results[0].st === 'ok') { toast(`${results[0].file} ${results[0].msg}`); return; }
+  openModal(`
+    <div class="mh"><div class="m-ic" style="${n('x') ? 'background:linear-gradient(135deg,#fb7185,#c81e1e)' : ''}">${ic(n('x') ? 'alert' : 'check', 18)}</div><div> <h3>Upload results</h3><p>${plural(results.length, 'file')} · ${data.funds.filter(f => f.classes.length && !isPending(f)).length} of ${data.funds.filter(f => f.classes.length).length} funds complete · <b style="color:var(--ok)">${n('ok')} mapped</b>${n('w') ? ` · <b style="color:var(--warn)">${n('w')} mapped with warnings</b>` : ''}${n('x') ? ` · <b style="color:var(--bad)">${n('x')} aborted</b>` : ''}</p></div><button class="icon-btn" data-act="close-modal">${ic('x', 18)}</button></div>
+    <div class="mb" style="padding-top:10px">${results.sort((a, b) => ({ x: 0, w: 1, ok: 2 })[a.st] - ({ x: 0, w: 1, ok: 2 })[b.st]).map(r => `<div class="res res-${r.st}">${ic(r.st === 'x' ? 'x' : r.st === 'w' ? 'alert' : 'check', 15)}<div><b>${esc(r.file)}</b><span>${esc(r.msg)}</span></div></div>`).join('')}
+      ${n('x') ? '<div class="note" style="margin-top:10px">Aborted files were <b>not saved</b>. Fix the cause (Fund master, Basket Calculator figures, or the right file) and upload them again.</div>' : ''}</div>
+    <div class="mf"><button class="btn primary" data-act="close-modal">OK</button></div>`);
+  $('#modal').classList.add('wide-m');
+}
+
+/* ===================== YESTERDAY ===================== */
+async function handleYest(file) {
+  let rows; try { rows = await readRows(file); } catch (e) { toast(`${file.name}: could not read`, true); return; }
+  const h = rows.findIndex(r => r.some(c => nz(c) === 'interval1totalcgtintervalmv'));
+  if (h < 0) { toast(`${file.name}: no "Interval 1 Total CGT (% Interval MV)" column found`, true); return; }
+  const hn = rows[h].map(nz), at = hn.indexOf.bind(hn);
+  const ci = Math.max(at('fundisin'), at('isin')), cf = at('fundcode'), cc = at('classcode');
+  const pc = [...Array(IV)].map((_, i) => at(`interval${i + 1}totalcgtintervalmv`));
+  const map = {}; let n = 0;
+  bodyRows(rows, h).forEach(r => {
+    const key = ci >= 0 && up(r[ci]) ? up(r[ci]) : (cf >= 0 ? `${up(r[cf])}|${up(r[cc])}` : '');
+    if (!key || key === '|') return;
+    map[key] = pc.map(j => (j < 0 ? '' : cell(r[j]))); n++;
+  });
+  if (!n) { toast(`${file.name}: no data rows found`, true); return; }
+  const by = localStorage.getItem(K.name) || '', t = new Date().toISOString();
+  commit(d => { dayOf(d, DAY).yest = { at: t, by, file: file.name, map }; }, `Yesterday's file loaded — ${n} classes`);
+}
+function pctMapOfDay(k) {
+  const m = new Map(), d = data.days[k]; if (!d) return m;
+  Object.values(d.uploads).forEach(u => u.rows.forEach(r => m.set(r.isin, [...Array(IV)].map((_, i) => r.v[pctCol(i + 1)]))));
+  return m;
+}
+function yestSource() {
+  const d = data.days[DAY];
+  if (d && d.yest) return { kind: 'file', label: `${d.yest.file} · loaded ${fmtTime(d.yest.at)}${d.yest.by ? ' by ' + d.yest.by : ''}`, map: new Map(Object.entries(d.yest.map)) };
+  const prev = Object.keys(data.days).filter(k => k < DAY && Object.keys(data.days[k].uploads).length).sort().pop();
+  if (prev) return { kind: 'auto', label: `uploads saved in this tool on ${fmtD(prev)}`, map: pctMapOfDay(prev) };
+  return null;
+}
+
+/* ===================== CONSOLIDATED CSV ===================== */
+const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const CP = {0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+function enc1252(s) { const out = []; for (const ch of s) { const c = ch.codePointAt(0); out.push(c < 0x80 || (c >= 0xA0 && c <= 0xFF) ? c : (CP[c] ?? 0x3F)); } return new Uint8Array(out); }   // same encoding as the file Excel saves today
+/* Same rounding Excel applies when the client file is saved as CSV: 10 significant digits
+   (34165238.5741867 → 34165238.57, 3041293055.9971 → 3041293056); 11+ digit numbers → whole number. Text, "-", blanks untouched. */
+function xlNum(s) {
+  const t = String(s ?? ''); if (!/^\s*-?\d+(\.\d+)?\s*$/.test(t)) return s;
+  const n = Number(t); if (!isFinite(n)) return s;
+  const r = Math.abs(n) >= 1e10 ? Math.round(n) : Number(n.toPrecision(10));
+  let o = String(r); if (/e/i.test(o)) o = r.toFixed(12).replace(/0+$/, '').replace(/\.$/, '');
+  return o === '-0' ? '0' : o;
+}
+const roundRow = v => v.map((x, j) => (j >= 5 ? xlNum(x) : x));          // Class/Fund code, name, ISIN, BLK code are never touched
+function saveBlob(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1500); }
+function consolRows(fa) {
+  const out = [];
+  ordered().filter(f => !fa || f.fa === fa).forEach(f => {
+    const u = upOf(f);
+    f.classes.forEach(k => {
+      const r = u && (u.rows.find(x => x.cid === k.id) || u.rows.find(x => x.isin && x.isin === k.isin));
+      const v = r ? r.v.slice() : Array(NC).fill('');
+      v[M.cls] = k.code; v[M.fund] = f.code; v[M.name] = f.name; v[M.isin] = k.isin; v[M.blk] = k.blk;
+      out.push(v);
+    });
+  });
+  return out;
+}
+function downloadFund(fid) {
+  const f = FD(data, fid), u = f && upOf(f); if (!u) return;
+  const rows = f.classes.map(k => u.rows.find(x => x.cid === k.id)).filter(Boolean).map(r => roundRow(r.v));
+  saveBlob(new Blob([enc1252([HEAD, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n')], { type: 'text/csv' }), `${f.code}-converted-${DAY}.csv`);
+}
+/* ID and COP columns of every interval (removed in the BNY-only download) */
+// Val. date for file names: the one picked on the home page, else the Basket Calculator's val. date, else the previous business day
+const valDateNow = () => today().valDate || ((snap() && (snap().items.find(x => x.valDate) || {}).valDate)) || prevBizDay();
+const ID_COP_COLS = new Set([...Array(IV)].flatMap((_, i) => [18 + i * 7 + 3, 18 + i * 7 + 4]));
+async function downloadConsol(opt = {}) {
+  const fa = opt.fa || null, drop = !!opt.noIdCop;
+  const pend = data.funds.filter(f => (!fa || f.fa === fa) && isPending(f));
+  if (pend.length && !(await confirmBox('Some funds are not uploaded', `${plural(pend.length, 'fund')} still pending (${pend.slice(0, 8).map(f => f.code).join(', ')}${pend.length > 8 ? '…' : ''}). Their rows will have only the fund master columns. Download anyway?`, 'Download anyway'))) return;
+  const vd = valDateNow(), keep = (r) => (drop ? r.filter((_, j) => !ID_COP_COLS.has(j)) : r);
+  const W = drop ? NC - ID_COP_COLS.size : NC, blank = Array(W).fill(''), pad = s => [s, ...Array(W - 1).fill('')];
+  const lines = [keep(HEAD), ...consolRows(fa).map(roundRow).map(keep), blank, blank, pad(DISCLAIMER), blank, ...LEGEND.map(pad)];
+  const text = lines.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  const name = fa ? `iShares CGT Variable Redemption Report (VRR) - ${faMeta(fa).short}${drop ? ' (without ID and COP)' : ''} - Val date - ${fmtD(vd)}.csv` : `iShares CGT Variable Redemption Report (VRR) - Val date - ${fmtD(vd)}.csv`;
+  saveBlob(new Blob([enc1252(text)], { type: 'text/csv' }), name);
+  toast(fa ? `${faMeta(fa).short} CSV downloaded${drop ? ' — ID and COP columns removed' : ''}` : 'Consolidated CSV downloaded');
+}
+
+/* ===================== SYNC (optional) ===================== */
+const session = { token: '', conn: null };
+const te = new TextEncoder(), td = new TextDecoder();
+const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function deriveKey(pin, saltB64) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(saltB64), iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj))); return { iv: toB64(iv), ct: toB64(new Uint8Array(ct)) }; }
+async function unseal(key, box) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.ct)); return JSON.parse(td.decode(pt)); }
+async function lockTeamKey(pin, payload) { const salt = toB64(crypto.getRandomValues(new Uint8Array(16))); const box = await seal(await deriveKey(pin, salt), payload); return 'WB1.' + btoa(JSON.stringify({ s: salt, i: box.iv, c: box.ct })); }
+async function openTeamKey(pin, code) { const o = JSON.parse(atob(String(code).trim().replace(/^WB1\./, ''))); return unseal(await deriveKey(pin, o.s), { iv: o.i, ct: o.c }); }
+const OK_NAME = /^[A-Za-z0-9_.-]{1,100}$/, OK_PATH = /^[A-Za-z0-9_\/.-]{1,200}\.json$/;
+function gh(over) {
+  const saved = over || session.conn || {}, c = { ...CONFIG.github };
+  ['owner', 'repo', 'branch', 'path'].forEach(k => { if (saved[k]) c[k] = saved[k]; });
+  if (!c.owner && location.hostname.endsWith('.github.io')) c.owner = location.hostname.split('.')[0];
+  c.token = over && over.token !== undefined ? over.token : session.token;
+  return c;
+}
+function validConn(c) {
+  if (!OK_NAME.test(c.owner) || !OK_NAME.test(c.repo) || !OK_NAME.test(c.branch) || !OK_PATH.test(c.path) || c.path.includes('..')) throw new Error('Repository details contain invalid characters');
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(c.token)) throw new Error('That does not look like a GitHub access key');
+}
+const mode = () => { const c = gh(); return c.owner && c.repo && c.token ? 'live' : 'local'; };
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+async function ghGet(c = gh()) {
+  validConn(c);
+  const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${encPath(c.path)}?ref=${encodeURIComponent(c.branch)}`, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}` }, cache: 'no-store' });
+  if (r.status === 404) return { sha: null, data: null };
+  if (r.status === 401) throw new Error('The team access key is invalid or was deleted — redo Team sync setup');
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`GitHub ${r.status}: ${j.message || r.statusText}`); }
+  const j = await r.json();
+  const text = j.content ? td.decode(fromB64(j.content.replace(/\s/g, ''))) : await (await fetch(j.download_url, { cache: 'no-store' })).text();
+  if (text.length > 20e6) throw new Error('Data file is unexpectedly large — refusing to load');
+  return { sha: j.sha, data: JSON.parse(text) };
+}
+async function ghPut(payload, sha, c = gh()) {
+  validConn(c);
+  const body = { message: `CGT Estimate update · ${new Date().toLocaleString('en-IN')}`, content: toB64(te.encode(JSON.stringify(payload))), branch: c.branch };
+  if (sha) body.sha = sha;
+  const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${encPath(c.path)}`, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409) return { conflict: true };
+  if (r.status === 422) { const j = await r.json().catch(() => ({})); if (/sha|match|conflict/i.test(j.message || '')) return { conflict: true }; throw new Error(`GitHub 422: ${j.message}`); }
+  if (r.status === 404 || r.status === 403) throw new Error('GitHub blocked the save — the access key needs "Contents: Read and write" on the data repo');
+  if (r.status === 401) throw new Error('The access key is invalid or was deleted — redo Team sync setup');
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`GitHub ${r.status}: ${j.message || r.statusText}`); }
+  return { ok: true };
+}
+let pending = [], syncing = false, syncTimer = null, retryTimer = null, lastSync = null;
+function setSync(state, msg = '') {
+  const el = $('#sync'); el.className = 'sync ' + state;
+  const txt = { local: 'This device only', pending: 'Unsaved changes', saving: 'Saving…', synced: 'Team synced' + (lastSync ? ' · ' + fmtTime(lastSync.toISOString()) : ''), error: 'Sync error' }[state];
+  el.querySelector('.t').textContent = txt; el.title = msg || txt;
+}
+const saveLocal = () => lsSet(K.data, data);
+function stamp(d) { d.updatedAt = new Date().toISOString(); d.rev = uid(); }
+// Every change is a small function: it runs here at once, then again on the newest copy from GitHub,
+// so two people uploading at the same time never wipe out each other's work.
+function commit(op0, msg) {
+  const by = localStorage.getItem(K.name) || '';
+  const op = d => { op0(d); d.updatedBy = by; d.colors = assignColors(d, d.colors); d.days = normalize({ funds: [], days: d.days }).days; };
+  op(data); stamp(data); saveLocal(); render();
+  if (msg) toast(msg);
+  if (mode() === 'live') { pending.push(op); queueSync(); }
+}
+function queueSync(delay = 500) { clearTimeout(syncTimer); setSync('pending'); syncTimer = setTimeout(doSync, delay); }
+async function doSync() {
+  if (syncing || !pending.length || mode() !== 'live') return;
+  syncing = true; setSync('saving'); clearTimeout(retryTimer);
+  let failed = false;
+  try {
+    let done = false;
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      const remote = await ghGet();
+      const n = pending.length, ops = pending.slice(0, n);
+      let merged;
+      if (remote.data) { merged = normalize(remote.data); ops.forEach(op => { try { op(merged); } catch (e) {} }); } else merged = clone(data);
+      stamp(merged);
+      const res = await ghPut(merged, remote.sha);
+      if (res.conflict) continue;
+      const rest = pending.slice(n), next = clone(merged);
+      rest.forEach(op => { try { op(next); } catch (e) {} }); if (rest.length) stamp(next);
+      pending = rest; data = next; lastSync = new Date(); saveLocal(); render();
+      setSync(pending.length ? 'pending' : 'synced'); done = true;
+    }
+    if (!done) throw new Error('Someone else is saving at the same time — retrying');
+  } catch (e) {
+    failed = true; setSync('error', e.message);
+    if (Date.now() - (doSync.lastErr || 0) > 60000) { doSync.lastErr = Date.now(); toast('Not saved to team yet — will retry: ' + e.message, true); }
+    retryTimer = setTimeout(doSync, 15000);
+  }
+  syncing = false;
+  if (!failed && pending.length) queueSync(300);
+}
+async function pull(force = false, quiet = false) {
+  if (mode() === 'local') { setSync('local'); return; }
+  if (!force && (document.hidden || syncing || pending.length)) return;
+  try {
+    const r = await ghGet();
+    if (r.data && r.data.rev !== data.rev) { data = normalize(r.data); saveLocal(); render(); }
+    else if (!r.data) { stamp(data); await ghPut(data, null); }
+    lastSync = new Date(); setSync('synced');
+    if (force && !quiet) toast('Up to date');
+  } catch (e) { setSync('error', e.message); if (force && !quiet) toast(e.message, true); }
+}
+window.addEventListener('beforeunload', e => { if (pending.length) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ===================== ROUTER ===================== */
+const ui = { page: 'home', fa: null, q: '', person: '', open: new Set(), drawer: null, cmp: { only: false, fa: '', q: '', thr: '0' } };
+function routeFromHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = h.match(/^fa\/(\w+)/);
+  if (m && CONFIG.fas.some(x => x.id === m[1])) { ui.page = 'fa'; ui.fa = m[1]; }
+  else if (h === 'compare') { ui.page = 'compare'; ui.fa = null; }
+  else if (h === 'master') { ui.page = 'master'; ui.fa = null; }
+  else { ui.page = 'home'; ui.fa = null; }
+}
+const go = p => { location.hash = p ? '#/' + p : '#/'; };
+window.addEventListener('hashchange', () => {
+  if (ui.master && ui.master.dirty && ui.page === 'master') toast('Fund master has unsaved changes — open Fund master and click Save', true); routeFromHash(); ui.q = ''; ui.person = ''; closeDrawer(); render(); window.scrollTo(0, 0); });
+
+/* ===================== RENDER ===================== */
+function render() {
+  const pg = $('#page'); if (!pg) return;
+  $('#crumb').innerHTML = ui.page === 'home' ? '<b>Today\'s uploads</b>' : `<a data-act="home">Home</a>${ic('chevR', 14)}<b>${ui.page === 'compare' ? 'Yesterday vs today' : ui.page === 'master' ? 'Fund master' : esc(faMeta(ui.fa).name)}</b>`;
+  if (ui.page === 'fa') renderFA(pg, ui.fa); else if (ui.page === 'compare') renderCompare(pg); else if (ui.page === 'master') renderMaster(pg); else renderHome(pg);
+  setBk();
+  if (ui.drawer) renderDrawer();
+}
+function gauge(pct, done) {
+  const col = done ? '#16a34a' : pct >= 50 ? '#2f5bea' : '#ea7c00';
+  return `<svg viewBox="0 0 200 118" class="gauge-svg" role="img" aria-label="${pct}% uploaded">
+    <path d="M20 100 A80 80 0 0 1 180 100" pathLength="100" class="g-track"/>
+    <path d="M20 100 A80 80 0 0 1 180 100" pathLength="100" class="g-val" style="stroke:${col};stroke-dasharray:${pct > 0 ? pct : 0.001} 100;${pct > 0 ? '' : 'opacity:0'}"/>
+    <text x="100" y="88" class="g-num">${pct}<tspan class="g-pct">%</tspan></text>
+    <text x="100" y="112" class="g-cap">uploaded today</text></svg>`;
+}
+function pendingByPerson(list) {
+  const m = new Map();
+  list.filter(isPending).forEach(f => { const p = f.person || 'No person set', miss = missingOf(f); if (!m.has(p)) m.set(p, []); m.get(p).push(upOf(f) ? `${f.code} (${miss.map(k => k.code).join('/')})` : f.code); });
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+}
+function faStats(fa) {
+  const fs = fundsOf(fa).filter(f => f.classes.length), done = fs.filter(f => !isPending(f)).length;
+  const warn = fs.filter(f => { const u = upOf(f); return u && (u.warn.length || (u.bw || []).length); }).length;
+  return { n: fs.length, done, warn, classes: fs.reduce((a, f) => a + f.classes.length, 0), pct: fs.length ? Math.round(done / fs.length * 100) : 0 };
+}
+function renderHome(pg) {
+  const h = new Date().getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const all = data.funds.filter(f => f.classes.length), done = all.filter(f => !isPending(f)).length, ready = done === all.length && all.length > 0;
+  const ys = yestSource(), sn = snap(), vd = valDateNow();
+  pg.innerHTML = `
+    <div class="hello"><div class="eyebrow">GMK · CGT Estimate · VRR</div><h2>${greet} 👋 Upload today's CSVs</h2>
+      <p>Today is <b>${longDate()}</b>. Open your fund accountant, upload each fund's CSV straight from the software — class code, ISIN and BLK code are added for you. Uploads clear at midnight.</p></div>
+    <div class="picks">${CONFIG.fas.map(fa => {
+      const s = faStats(fa.id), pp = pendingByPerson(fundsOf(fa.id));
+      return `<div class="pick" style="${faStyle(fa.id)}" data-act="open-fa" data-fa="${fa.id}">
+        <div class="pick-top"><div class="pick-ic">${ic(fa.icon, 24)}</div><div><div class="pick-name">${esc(fa.name)}</div><div class="pick-sub">${esc(fa.sub)}</div></div>
+          <span class="zone"><span class="d" style="background:${s.done === s.n && s.n ? 'var(--ok-c)' : 'var(--warn-c)'}"></span>${s.done === s.n && s.n ? 'All uploaded' : `${s.n - s.done} pending`}</span></div>
+        <div class="pick-mid"><div class="gauge">${gauge(s.pct, s.done === s.n && s.n > 0)}</div>
+          <div class="pick-stats">${pp.length ? pp.slice(0, 5).map(([p, ids]) => `<div class="ps-row"><b>${esc(p)}</b><span class="ids" title="${esc(ids.join(', '))}">${esc(ids.join(', '))}</span></div>`).join('') + (pp.length > 5 ? `<div class="ps-row"><span class="ids">+ ${pp.length - 5} more people</span></div>` : '')
+            : `<div class="ps-done">${ic('check', 16)} Every fund uploaded for today</div>`}</div></div>
+        <div class="pick-foot">
+          <div class="pk"><div class="n">${s.n}</div><div class="l">Funds</div></div>
+          <div class="pk"><div class="n">${s.classes}</div><div class="l">Classes</div></div>
+          <div class="pk"><div class="n">${s.done}</div><div class="l">Uploaded</div></div>
+          ${s.warn ? `<div class="pk"><div class="n" style="color:var(--bad)">${s.warn}</div><div class="l">With warnings</div></div>` : ''}
+          <span class="pick-go">Open ${esc(fa.short)} ${ic('arrowR', 16)}</span>
+        </div></div>`;
+    }).join('')}</div>
+    ${!basketConn() ? `<div class="connect-card">
+      <div class="s-ic" style="background:linear-gradient(135deg,#b45309,#f2a33a)">${ic('link', 22)}</div>
+      <div style="flex:1;min-width:260px"><div class="s-t">Connect this computer to the Basket Calculator — once</div>
+        <div class="s-s">The Basket Calculator's figures are in a private, PIN-locked store. Enter the team PIN one time on this computer; after that Total baskets, shares per basket, NAV and interval baskets are fetched <b>automatically</b> (on opening, every 5 minutes and before every upload). No PIN is ever asked again.</div></div>
+      <input class="inp pin-in" id="hc-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off" style="width:130px">
+      <button class="btn primary" data-act="home-connect">${ic('link', 15)} Connect</button>
+    </div>` : ''}
+    <div class="strip" style="--sg:linear-gradient(135deg,#b45309,#f2a33a)">
+      <div class="s-ic">${ic('layers', 22)}</div>
+      <div><div class="s-t">Basket Calculator figures for today</div><div class="s-s">${sn ? `<b style="color:var(--ok)">${plural(sn.items.length, 'class', 'classes')} loaded</b> · ${sn.src === 'live' ? 'fetched' : 'from ' + esc(sn.file)} at ${fmtTime(sn.at)}${sn.by ? ' by ' + esc(sn.by) : ''}${basketConn() ? ' · refreshes automatically every 5 minutes' : ''}` : basketConn() ? (bk.err ? `<b style="color:var(--bad)">${esc(bk.err)}</b>` : 'Fetching…') : 'Not loaded — connect above, or upload the Basket Calculator\'s "Download Excel" file'}</div></div>
+      <div class="acts">${basketConn() ? `<button class="btn ghost" data-act="fetch-baskets">${ic('refresh', 15)} Fetch now</button>` : `<button class="btn ghost" data-act="connect">${ic('link', 15)} Connect</button>`}
+        <button class="btn ghost" data-act="upload-basket">${ic('upload', 15)} Upload Basket Excel</button></div>
+    </div>
+    <div class="strip" style="${ready ? '--sg:linear-gradient(135deg,#15803d,#4ade80)' : ''}">
+      <div class="s-ic">${ic('sheet', 22)}</div>
+      <div><div class="s-t">Consolidated VRR file for BlackRock</div><div class="s-s">${ready ? `<b style="color:var(--ok)">All ${all.length} funds uploaded</b> — ready to download` : `${done} of ${all.length} funds uploaded · download unlocks fully when all are in`} · SSB funds first, then BNY, in the fixed order</div></div>
+      <div class="acts"><label class="vd">${ic('calendar', 15)} Val. date <input type="date" id="valDate" value="${esc(vd)}"></label>
+        <button class="btn ${ready ? 'primary' : 'ghost'}" data-act="consol">${ic('download', 15)} Download consolidated CSV</button></div>
+    </div>
+    <div class="strip" style="--sg:linear-gradient(135deg,#a21caf,#f97316)">
+      <div class="s-ic">${ic('compare', 22)}</div>
+      <div><div class="s-t">Yesterday vs today — Total CGT (% Interval MV)</div><div class="s-s">${ys ? `Yesterday = ${esc(ys.label)}` : 'Upload yesterday\'s consolidated CSV to compare'}</div></div>
+      <div class="acts"><button class="btn ghost" data-act="upload-yest">${ic('upload', 15)} Upload yesterday's CSV</button><button class="btn soft" data-act="go-compare">${ic('eye', 15)} Open comparison</button></div>
+    </div>`;
+}
+
+function fundStatus(f) {
+  if (!f.classes.length) return `<span class="st none">No classes</span>`;
+  const u = upOf(f);
+  if (!u) return `<span class="st pend">${ic('clock', 14)} Pending</span>`;
+  const miss = missingOf(f);
+  if (miss.length) return `<span class="st pend" title="Waiting for class ${esc(miss.map(k => k.code).join(', '))}">${ic('clock', 14)} ${f.classes.length - miss.length} of ${f.classes.length} classes in</span>`;
+  const ws = [...u.warn, ...(u.bw || [])];
+  if (ws.length) return `<span class="st bad" title="${esc(ws.join('\n'))}">${ic('alert', 14)} ${plural(ws.length, 'warning')}</span>`;
+  return `<span class="st ok">${ic('check', 14)} Uploaded ${fmtTime(u.at)}</span>`;
+}
+function filtered(fa) {
+  const q = ui.q.trim().toLowerCase();
+  return fundsOf(fa).filter(f => (!ui.person || f.person === ui.person) && (!q || [f.code, f.name, f.person, TYPES[f.type], ...f.classes.flatMap(k => [k.isin, k.blk])].some(x => String(x || '').toLowerCase().includes(q))));
+}
+function classRow(f, k, u) {
+  const r = u && u.rows.find(x => x.cid === k.id);
+  return `<div class="crow">
+    <span class="ccode">${esc(k.code || '?')}</span>
+    <div class="cr-main"><div class="cr-name"><span class="mono">${esc(k.isin || 'No ISIN')}</span>${k.blk ? `<span class="blk">${esc(k.blk)}</span>` : ''}${k.spb ? `<span style="font-size:11.5px;color:var(--muted);font-weight:500">${Number(k.spb).toLocaleString('en-US')} shares/basket</span>` : ''}</div>
+      ${r ? `<div class="ivs">${[...Array(IV)].map((_, i) => `<span><i>I${i + 1}</i>${esc(show(r.v[pctCol(i + 1)]))}</span>`).join('')}</div>`
+          : `<div class="cr-sub" style="color:var(--warn)">${ic('clock', 12)} Waiting for this class's CSV</div>`}
+      ${r && r.file ? `<div class="cr-sub">${ic('file', 11)} ${esc(r.file)}${r.at ? ' · ' + fmtTime(r.at) : ''}${r.by ? ' · ' + esc(r.by) : ''}</div>` : ''}</div>
+    <button class="mini" data-act="edit-class" data-fid="${f.id}" data-kid="${k.id}" title="Edit class">${ic('pencil', 14)}</button>
+  </div>`;
+}
+function fundListHtml(fa) {
+  const all = fundsOf(fa), list = filtered(fa);
+  if (!all.length) return `<div class="big-empty"><b>No funds yet</b>Add the funds handled by ${esc(faMeta(fa).name)}.<br><button class="btn primary" data-act="add-fund">${ic('plus', 16)} Add fund</button></div>`;
+  if (!list.length) return `<div class="big-empty"><b>No fund matches your filter</b><button class="btn ghost" data-act="clear-filter">Clear filter</button></div>`;
+  return list.map(f => {
+    const open = ui.open.has(f.id), u = upOf(f), i = all.indexOf(f);
+    return `<section class="panel fund ${open ? 'open' : ''} ${f.person && pStyle(f.person) ? 'tinted' : ''}" style="${pStyle(f.person)}">
+      <div class="fund-head" data-act="toggle-fund" data-fid="${f.id}">
+        <span class="fchev">${ic('chevR', 18)}</span>
+        <div class="fh-main">
+          <div class="fh-top"><span class="fidbig">${esc(f.code)}</span><span class="ftype t-${f.type}" title="Fund type — change with the pencil">${esc(TYPES[f.type])}</span><span class="fname">${esc(f.name)}</span></div>
+          <div class="fh-sub"><span class="pchip">${ic('user', 12)} ${f.person ? esc(f.person) : 'No person set'}</span><span class="dot">·</span>${plural(f.classes.length, 'class', 'classes')}
+            ${u ? `<span class="dot">·</span>${ic('file', 12)} ${u.rows.length > 1 && new Set(u.rows.map(r => r.file)).size > 1 ? plural(new Set(u.rows.map(r => r.file)).size, 'file') : esc(u.file)}` : ''}</div>
+        </div>
+        <button class="btn up sm" data-act="upload" data-fid="${f.id}" title="Upload today's CSV for ${esc(f.code)}">${ic('upload', 14)} ${u ? (missingOf(f).length ? 'Add class CSV' : 'Replace') : 'Upload CSV'}</button>
+        ${fundStatus(f)}
+        ${u ? `<button class="mini" data-act="view" data-fid="${f.id}" title="See converted rows">${ic('eye', 15)}</button>` : ''}
+        <button class="mini" data-act="move" data-fid="${f.id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${ic('chevU', 15)}</button>
+        <button class="mini" data-act="move" data-fid="${f.id}" data-dir="1" title="Move down" ${i === all.length - 1 ? 'disabled' : ''}>${ic('chevD', 15)}</button>
+        <button class="mini" data-act="edit-fund" data-fid="${f.id}" title="Edit fund">${ic('pencil', 14)}</button>
+      </div>
+      ${open ? `<div>${f.classes.map(k => classRow(f, k, u)).join('')}<div class="crow add" data-act="add-class" data-fid="${f.id}">${ic('plus', 15)} Add class</div></div>` : ''}
+    </section>`;
+  }).join('');
+}
+function renderFA(pg, fa) {
+  const meta = faMeta(fa), s = faStats(fa), pp = pendingByPerson(fundsOf(fa));
+  const people = [...new Set(fundsOf(fa).map(f => f.person).filter(Boolean))].sort();
+  if (ui.person && !people.includes(ui.person)) ui.person = '';
+  const keep = document.activeElement && document.activeElement.id === 'fq';
+  pg.innerHTML = `
+    <div class="bar">
+      <button class="btn ghost sm" data-act="home">${ic('arrowL', 15)} Home</button><span class="sp"></span>
+      ${CONFIG.fas.filter(x => x.id !== fa).map(x => `<button class="btn ghost sm" data-act="open-fa" data-fa="${x.id}">Switch to ${esc(x.short)} ${ic('arrowR', 14)}</button>`).join('')}
+      ${fa === 'BNY' ? `<button class="btn soft sm" data-act="dl-bny" title="BNY funds only, same as the consolidated file but without the ID and COP columns">${ic('download', 15)} BNY CSV (no ID / COP)</button>` : ''}
+      <button class="btn ghost sm" data-act="upload-many" title="Pick many CSVs or one ZIP — each file goes to its fund and class by Fund ID + NAV">${ic('upload', 15)} Upload many / ZIP</button>
+      <button class="btn primary sm" data-act="add-fund">${ic('plus', 15)} Add fund</button>
+    </div>
+    <div class="title"><div><h2 style="display:flex;align-items:center;gap:10px"><span class="fa-pill" style="${faStyle(fa)};height:28px;font-size:13px;padding:0 10px">${esc(meta.short)}</span>${esc(meta.name)}</h2>
+      <p>${plural(s.n, 'fund')} · ${plural(s.classes, 'class', 'classes')} · <b>${s.done} of ${s.n}</b> uploaded today${s.warn ? ` · <b style="color:var(--bad)">${s.warn} with warnings</b>` : ''}</p></div></div>
+    ${s.n && s.done === s.n ? `<div class="ready">${ic('check', 16)} Every ${esc(meta.short)} fund is uploaded for today</div>`
+      : pp.length ? `<div class="pend-panel"><div class="pend-t">${ic('clock', 13)} Pending upload · today</div><div class="pend-grid">${pp.map(([p, ids]) => `<div class="prow" style="${pStyle(p)}"><b>${esc(p)}</b><span>–</span><span class="ids">${ids.map(id => `<a data-act="pick-fund" data-q="${esc(id.split(' ')[0])}">${esc(id)}</a>`).join(', ')}</span></div>`).join('')}</div></div>` : ''}
+    <div class="filters">
+      <div class="search">${ic('search', 16)}<input id="fq" type="search" placeholder="Search fund code, name, ISIN, BLK code…" value="${esc(ui.q)}" autocomplete="off"></div>
+      <select id="fp" class="sel"><option value="">All persons responsible</option>${people.map(x => `<option ${ui.person === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      <button class="btn ghost sm" data-act="toggle-all">${fundsOf(fa).length && fundsOf(fa).every(f => ui.open.has(f.id)) ? 'Hide all classes' : 'Show all classes'}</button>
+    </div>
+    <div id="fundList">${fundListHtml(fa)}</div>`;
+  if (keep) { const i = $('#fq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+
+/* ===================== FUND MASTER (edit everything in one table) ===================== */
+const mDraft = () => (ui.master = ui.master || { funds: clone(data.funds), dirty: false });
+const ISIN_RE = /^[A-Z]{2}[A-Z0-9]{9}\d$/;
+function masterIssues(funds) {
+  const out = [], codes = new Map(), isins = new Map();
+  funds.forEach(f => {
+    if (!f.code.trim()) out.push(`A ${f.fa} fund has no Fund Code`);
+    else if (codes.has(up(f.code))) out.push(`Fund Code ${f.code} is used twice`); else codes.set(up(f.code), 1);
+    if (!f.name.trim()) out.push(`Fund ${f.code || '(new)'}: Fund Name is empty`);
+    f.classes.forEach(k => {
+      if (!k.code.trim()) out.push(`Fund ${f.code}: a class has no Class Code`);
+      if (!ISIN_RE.test(up(k.isin))) out.push(`Fund ${f.code} class ${k.code || '?'}: ISIN "${k.isin}" does not look right`);
+      else if (isins.has(up(k.isin))) out.push(`ISIN ${k.isin} is used twice`); else isins.set(up(k.isin), 1);
+      if (k.spb !== '' && !cleanNum(k.spb)) out.push(`Fund ${f.code} class ${k.code}: shares per basket must be a number`);
+    });
+  });
+  return out;
+}
+function renderMaster(pg) {
+  const M0 = mDraft(), q = (ui.mq || '').trim().toLowerCase(), fa = ui.mfa || '';
+  const list = CONFIG.fas.flatMap(x => M0.funds.filter(f => f.fa === x.id)).filter(f => (!fa || f.fa === fa) && (!q || [f.code, f.name, f.person, ...f.classes.flatMap(k => [k.code, k.isin, k.blk])].some(x => String(x || '').toLowerCase().includes(q))));
+  const nCls = M0.funds.reduce((a, f) => a + f.classes.length, 0), issues = masterIssues(M0.funds);
+  const inp = (f, k, key, w, ph = '') => `<input class="mi ${key === 'isin' && k && k.isin && !ISIN_RE.test(up(k.isin)) ? 'bad' : ''}" style="width:${w}" ${k ? `data-mk="${k.id}"` : ''} data-mf="${f.id}" data-k="${key}" value="${esc(k ? k[key] : f[key])}" placeholder="${ph}" autocomplete="off" spellcheck="false">`;
+  const keep = document.activeElement && document.activeElement.id === 'mq';
+  pg.innerHTML = `
+    <div class="bar"><button class="btn ghost sm" data-act="home">${ic('arrowL', 15)} Home</button><span class="sp"></span>
+      <button class="btn ghost sm" data-act="master-dl">${ic('download', 15)} Download master</button>
+      <button class="btn ghost sm" data-act="m-import" title="CSV/Excel with the same columns as the download">${ic('upload', 15)} Upload master</button>
+      <button class="btn ghost sm" data-act="m-add-fund">${ic('plus', 15)} Add fund</button>
+      ${M0.dirty ? `<button class="btn ghost sm" data-act="m-discard">Discard</button>` : ''}
+      <button class="btn ${M0.dirty ? 'primary' : 'ghost'} sm" data-act="m-save" ${M0.dirty ? '' : 'disabled'}>${ic('check', 15)} Save changes</button></div>
+    <div class="title"><div><h2>Fund master</h2><p>${plural(M0.funds.length, 'fund')} · ${plural(nCls, 'class', 'classes')} · Class Code, Fund ISIN and BLK code are written into every converted row from here; shares per basket is used to find a class when ISIN is missing.${M0.dirty ? ' · <b style="color:var(--warn)">Unsaved changes</b>' : ''}</p></div></div>
+    ${issues.length ? `<div class="warnbox">${ic('alert', 16)}<div><b>${plural(issues.length, 'thing')} to fix before saving:</b><ul>${issues.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join('')}${issues.length > 8 ? `<li>… and ${issues.length - 8} more</li>` : ''}</ul></div></div>` : ''}
+    <div class="filters">
+      <div class="search">${ic('search', 16)}<input id="mq" type="search" placeholder="Search fund code, name, class code, ISIN, BLK code…" value="${esc(ui.mq || '')}" autocomplete="off"></div>
+      <select id="mfa" class="sel"><option value="">Both accountants</option>${CONFIG.fas.map(x => `<option value="${x.id}" ${fa === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    </div>
+    <div class="cmp-wrap" style="max-height:none"><table class="rt mt"><thead><tr><th>FA</th><th>Fund Code</th><th>Fund Name</th><th>Type</th><th>Person</th><th>Class Code</th><th>Fund ISIN</th><th>BLK Fund code</th><th class="r">Shares / basket</th><th></th></tr></thead><tbody>
+      ${list.map(f => `<tr class="mfund">
+        <td><select class="mi" data-mf="${f.id}" data-k="fa">${CONFIG.fas.map(x => `<option value="${x.id}" ${f.fa === x.id ? 'selected' : ''}>${x.short}</option>`).join('')}</select></td>
+        <td>${inp(f, null, 'code', '90px', 'Fund code')}</td><td style="width:32%">${inp(f, null, 'name', '100%', 'Fund name')}</td>
+        <td><select class="mi" data-mf="${f.id}" data-k="type">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+        <td>${inp(f, null, 'person', '110px', 'Person')}</td>
+        <td colspan="4" style="color:var(--muted);font-size:12px">${plural(f.classes.length, 'class', 'classes')}</td>
+        <td><div style="display:flex;gap:2px"><button class="mini" data-act="m-add-class" data-fid="${f.id}" title="Add class">${ic('plus', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="-1" title="Move up">${ic('chevU', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="1" title="Move down">${ic('chevD', 14)}</button><button class="mini del" data-act="m-del-fund" data-fid="${f.id}" title="Delete fund">${ic('trash', 14)}</button></div></td></tr>
+        ${f.classes.map(k => `<tr><td colspan="5"></td><td>${inp(f, k, 'code', '60px', 'A / 1')}</td><td>${inp(f, k, 'isin', '140px', 'IE00…')}</td><td>${inp(f, k, 'blk', '110px', 'Ticker')}</td><td class="r">${inp(f, k, 'spb', '120px', '')}</td>
+          <td><button class="mini del" data-act="m-del-class" data-fid="${f.id}" data-kid="${k.id}" title="Delete class">${ic('trash', 14)}</button></td></tr>`).join('')}`).join('') || `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">No fund matches.</td></tr>`}
+    </tbody></table></div>`;
+  if (keep) { const i = $('#mq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function saveMaster() {
+  const M0 = mDraft();
+  M0.funds.forEach(f => { f.code = clean(f.code, 40); f.name = clean(f.name, 160); f.person = clean(f.person, 60); f.classes.forEach(k => { k.code = clean(k.code, 20); k.isin = up(clean(k.isin, 20)); k.blk = clean(k.blk, 30); k.spb = cleanNum(k.spb); }); });
+  const issues = masterIssues(M0.funds); if (issues.length) { toast(`Cannot save — ${issues[0]}`, true); render(); return; }
+  const funds = clone(M0.funds);
+  commit(d => { d.funds = funds; }, 'Fund master saved');
+  ui.master = null; reapplyAll(true); render();
+}
+const FA_ALIAS = { ssb: 'SSB', statestreet: 'SSB', state: 'SSB', bny: 'BNY', bnym: 'BNY', bnymellon: 'BNY', blackrock: 'BNY' };
+const TYPE_ALIAS = { e: 'E', equity: 'E', b: 'B', bond: 'B', be: 'BE', bondequity: 'BE', eb: 'BE', equitybond: 'BE' };
+async function importMaster(file) {
+  let rows; try { rows = await readRows(file); } catch (e) { toast(`${file.name}: could not read`, true); return; }
+  const h = rows.findIndex(r => { const s = r.map(nz); return s.includes('fundcode') && (s.includes('fundisin') || s.includes('isin')); });
+  if (h < 0) { toast(`${file.name}: needs columns Fund Code, Class Code, Fund ISIN, BLK Fund code (as in "Download master")`, true); return; }
+  const hn = rows[h].map(nz), col = (...n) => { for (const x of n) { const j = hn.indexOf(x); if (j >= 0) return j; } return -1; };
+  const c = { fa: col('fundaccountant', 'fa'), code: col('fundcode'), name: col('fundname'), type: col('fundtype', 'type'), person: col('personresponsible', 'person'), cls: col('classcode'), isin: col('fundisin', 'isin'), blk: col('blkfundcode', 'blkcode', 'ticker'), spb: col('noofsharesperbasket', 'sharesperbasket') };
+  const old = mDraft().funds, funds = [], g = (r, j) => (j >= 0 ? clean(r[j], 160) : '');
+  rows.slice(h + 1).forEach(r => {
+    const code = g(r, c.code); if (!code) return;
+    let f = funds.find(x => sameId(x.code, code));
+    if (!f) {
+      const o = old.find(x => sameId(x.code, code));
+      f = { id: o ? o.id : uid(), fa: FA_ALIAS[nz(g(r, c.fa))] || (o ? o.fa : (/^\d+$/.test(code) ? 'BNY' : 'SSB')), code, name: g(r, c.name) || (o ? o.name : ''), person: c.person >= 0 ? g(r, c.person) : (o ? o.person : ''),
+        type: TYPE_ALIAS[nz(g(r, c.type))] || (o ? o.type : 'E'), classes: [] };
+      funds.push(f);
+    }
+    const isin = up(g(r, c.isin)), o = old.find(x => sameId(x.code, code)), ok = o && o.classes.find(k => (isin && k.isin === isin) || sameId(k.code, g(r, c.cls)));
+    f.classes.push({ id: ok ? ok.id : uid(), code: g(r, c.cls), isin, blk: g(r, c.blk), spb: cleanNum(g(r, c.spb)) || (ok ? ok.spb : '') });
+  });
+  if (!funds.length) { toast(`${file.name}: no rows found`, true); return; }
+  if (!(await confirmBox('Load this master?', `${plural(funds.length, 'fund')} and ${plural(funds.reduce((a, f) => a + f.classes.length, 0), 'class', 'classes')} from ${file.name} replace the table on screen. Check it, then click Save changes.`, 'Load'))) return;
+  ui.master = { funds, dirty: true }; render();
+}
+
+/* ===================== DRAWER: converted rows of one fund ===================== */
+function openDrawer(fid) { ui.drawer = { fid }; renderDrawer(); $('#drawer').classList.add('show'); $('#scrim').classList.add('show'); $('#drawer').setAttribute('aria-hidden', 'false'); }
+function closeDrawer() { ui.drawer = null; $('#drawer').classList.remove('show'); $('#scrim').classList.remove('show'); $('#drawer').setAttribute('aria-hidden', 'true'); }
+function renderDrawer() {
+  const f = FD(data, ui.drawer.fid), u = f && upOf(f); if (!f) { closeDrawer(); return; }
+  const el = $('#drawer'); el.setAttribute('style', faStyle(f.fa));
+  el.innerHTML = `
+    <div class="d-head"><div class="d-ic">${ic('sheet', 24)}</div>
+      <div class="d-who"><div class="d-name">${esc(f.code)} · ${plural(f.classes.length, 'class', 'classes')}</div><div class="d-role">${esc(f.name)}</div>
+        <div class="d-meta"><span class="tag">${esc(faMeta(f.fa).name)}</span><span class="tag">${ic('user', 12)} ${esc(f.person || 'No person set')}</span>${u ? `<span class="tag">${ic('clock', 12)} ${fmtTime(u.at)}${u.by ? ' · ' + esc(u.by) : ''}</span>` : ''}</div></div>
+      <button class="x-btn" data-act="close-drawer" title="Close">${ic('x', 18)}</button></div>
+    <div class="d-body">
+      ${!u ? `<div class="d-empty">No file uploaded today.</div>` : `
+      ${u.warn.length ? `<div class="errbox">${ic('alert', 16)}<div><b>Please check the file:</b><ul style="padding-left:16px;margin-top:2px">${u.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : (missingOf(f).length ? `<div class="warnbox">${ic('clock', 16)}<span>${u.rows.length} of ${f.classes.length} classes in — still waiting for class <b>${esc(missingOf(f).map(k => k.code).join(', '))}</b></span></div>` : `<div class="okbox">${ic('check', 16)}<span>All ${u.rows.length} class(es) in</span></div>`)}
+      ${(u.bw || []).length ? `<div class="warnbox">${ic('alert', 16)}<div><b>Basket Calculator check — ${plural(u.bw.length, 'difference')}:</b><ul>${u.bw.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+        ${!snap() ? (basketConn() ? `<button class="btn soft sm" style="margin-top:8px" data-act="fetch-baskets">${ic('refresh', 14)} Fetch from Basket Calculator now</button>` : `<button class="btn primary sm" style="margin-top:8px" data-act="drawer-connect">${ic('link', 14)} Connect Basket Calculator (team PIN, once)</button>`) : ''}</div></div>` : (snap() ? `<div class="okbox">${ic('check', 16)}<span>Baskets, shares per basket, NAV and MV basket agree with the Basket Calculator</span></div>` : '')}
+      ${u.note && u.note.length ? `<div class="note" style="margin-bottom:10px"><b>Fixed from the fund master:</b><ul style="padding-left:16px;margin-top:2px">${u.note.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+      <div class="sec-t">Converted rows (fixed format) — key columns <span style="flex:1"></span><button class="btn soft sm" data-act="dl-fund" data-fid="${f.id}" style="text-transform:none;letter-spacing:0">${ic('download', 13)} Converted CSV</button></div>
+      <div class="tw"><table class="rt"><thead><tr><th>Class</th><th>File</th><th>ISIN</th><th>BLK</th><th class="r">Baskets</th><th class="r">Shares / basket</th><th class="r">NAV</th><th class="r">MV basket</th>${[...Array(IV)].map((_, i) => `<th class="r">I${i + 1} % MV</th>`).join('')}</tr></thead><tbody>
+        ${f.classes.map(k => { const r = u.rows.find(x => x.cid === k.id); return r ? `<tr><td><b>${esc(k.code)}</b></td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.file)}">${esc(r.file)}</td><td class="mono">${esc(k.isin)}</td><td>${esc(k.blk)}</td>${[5, 6, 8, 9].map(j => `<td class="r">${esc(show(r.v[j]))}</td>`).join('')}${[...Array(IV)].map((_, i) => `<td class="r">${esc(show(r.v[pctCol(i + 1)]))}</td>`).join('')}</tr>`
+          : `<tr><td><b>${esc(k.code)}</b></td><td></td><td class="mono">${esc(k.isin)}</td><td>${esc(k.blk)}</td><td colspan="${4 + IV}" style="color:var(--warn)">Waiting for this class's CSV</td></tr>`; }).join('')}
+      </tbody></table></div>`}
+    </div>
+    <div class="d-foot">${u ? `<button class="btn danger sm" data-act="rm-upload" data-fid="${f.id}">${ic('trash', 14)} Remove upload</button>` : ''}<span class="sp"></span>
+      <button class="btn primary" data-act="upload" data-fid="${f.id}">${ic('upload', 15)} ${u ? 'Replace file' : 'Upload CSV'}</button></div>`;
+}
+
+/* ===================== COMPARE ===================== */
+function cmpRows() {
+  const ys = yestSource(), ymap = ys ? ys.map : new Map(), tmap = pctMapOfDay(DAY), thr = Math.abs(pn(ui.cmp.thr) || 0);
+  const q = ui.cmp.q.trim().toLowerCase(), rows = [];
+  ordered().filter(f => !ui.cmp.fa || f.fa === ui.cmp.fa).forEach(f => f.classes.forEach(k => {
+    const t = tmap.get(k.isin), y = ymap.get(k.isin) || ymap.get(`${up(f.code)}|${up(k.code)}`);
+    const cells = [...Array(IV)].map((_, i) => {
+      const ys0 = y ? y[i] : '', ts0 = t ? t[i] : '', a = pn(ys0), b = pn(ts0);
+      let cls = '';
+      if (a !== null && b !== null) { const dlt = b - a; if (Math.abs(dlt) > 1e-9 && Math.abs(dlt) >= thr) cls = dlt > 0 ? 'up' : 'dn'; }
+      else if ((a === null) !== (b === null) && (t && y)) cls = 'nw';
+      return { y: ys0, t: ts0, cls };
+    });
+    const changed = cells.some(c => c.cls);
+    if (ui.cmp.only && !changed) return;
+    if (q && ![f.code, f.name, k.code, k.isin, k.blk].some(x => String(x || '').toLowerCase().includes(q))) return;
+    rows.push({ f, k, cells, changed, hasT: !!t, hasY: !!y });
+  }));
+  return { rows, ys };
+}
+function renderCompare(pg) {
+  const c = ui.cmp;
+  pg.innerHTML = `
+    <div class="bar"><button class="btn ghost sm" data-act="home">${ic('arrowL', 15)} Home</button><span class="sp"></span>
+      <button class="btn ghost sm" data-act="upload-yest">${ic('upload', 15)} Upload yesterday's CSV</button>
+      <button class="btn primary sm" data-act="cmp-dl">${ic('download', 15)} Download comparison</button></div>
+    <div class="title"><div><h2>Yesterday vs today</h2><p id="cmpSrc"></p></div></div>
+    <div class="cmp-tool">
+      <div class="seg"><button class="${c.only ? '' : 'on'}" data-act="cmp-only" data-v="0">All classes</button><button class="${c.only ? 'on' : ''}" data-act="cmp-only" data-v="1">Only changed</button></div>
+      <select class="sel" id="cmpFa" style="min-width:150px"><option value="">Both accountants</option>${CONFIG.fas.map(x => `<option value="${x.id}" ${c.fa === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      <div class="search" style="max-width:320px">${ic('search', 16)}<input id="cmpQ" type="search" placeholder="Fund code, ISIN, BLK code…" value="${esc(c.q)}" autocomplete="off"></div>
+      <label class="thr">Highlight changes of at least <input id="cmpThr" inputmode="decimal" value="${esc(c.thr)}"> pts</label>
+    </div>
+    <div class="kpis" id="cmpKpis"></div>
+    <div class="cmp-wrap" id="cmpTable"></div>
+    <div class="legend"><span><i style="background:#fdeaea"></i>CGT % went up</span><span><i style="background:#e6f5ec"></i>CGT % went down</span><span><i style="background:#fdf2e1"></i>Value appeared / disappeared</span><span>Grey left number = yesterday · bold right number = today</span></div>`;
+  renderCmpTable();
+}
+function renderCmpTable() {
+  const { rows, ys } = cmpRows(), tmap = pctMapOfDay(DAY);
+  $('#cmpSrc').innerHTML = `Total CGT (% Interval MV), 2 columns per interval. Yesterday = ${ys ? esc(ys.label) : '<b style="color:var(--bad)">not loaded — upload yesterday\'s consolidated CSV</b>'} · Today = ${tmap.size} classes uploaded so far`;
+  const changed = rows.filter(r => r.changed).length;
+  $('#cmpKpis').innerHTML = `<div class="rk g"><div class="n">${rows.length}</div><div class="l">Classes shown</div></div><div class="rk"><div class="n" style="color:var(--bad)">${changed}</div><div class="l">With a change</div></div>
+    <div class="rk"><div class="n">${rows.filter(r => !r.hasT).length}</div><div class="l">Not uploaded today</div></div><div class="rk"><div class="n">${rows.filter(r => !r.hasY).length}</div><div class="l">Not in yesterday</div></div>`;
+  if (!rows.length) { $('#cmpTable').innerHTML = `<div class="big-empty" style="border:0">Nothing to show with these filters.</div>`; return; }
+  let prev = null;
+  $('#cmpTable').innerHTML = `<table class="rt"><thead>
+    <tr><th rowspan="2">FA</th><th rowspan="2">Fund</th><th rowspan="2">Class</th><th rowspan="2">BLK code</th>${[...Array(IV)].map((_, i) => `<th class="ivh" colspan="2">Interval ${i + 1}</th>`).join('')}</tr>
+    <tr>${[...Array(IV)].map(() => `<th class="r bl">Yest</th><th class="r">Today</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r => { const first = r.f.id !== prev; prev = r.f.id; return `<tr class="${first ? 'fsep' : ''}">
+      <td>${first ? `<span class="fa-pill" style="${faStyle(r.f.fa)}">${esc(faMeta(r.f.fa).short)}</span>` : ''}</td>
+      <td>${first ? `<b class="mono" title="${esc(r.f.name)}">${esc(r.f.code)}</b>` : ''}</td><td><b>${esc(r.k.code)}</b></td><td class="mono">${esc(r.k.blk)}</td>
+      ${r.cells.map(c => `<td class="r bl y ${r.hasY ? '' : 'na'}">${esc(show(c.y))}</td><td class="r ${c.cls} ${r.hasT ? '' : 'na'}">${c.cls === 'up' ? '▲ ' : c.cls === 'dn' ? '▼ ' : ''}${esc(show(c.t))}</td>`).join('')}</tr>`; }).join('')}
+    </tbody></table>`;
+}
+async function downloadCmp() {
+  const { rows } = cmpRows();
+  const head = ['Fund accountant', 'Fund Code', 'Fund Name', 'Class Code', 'Fund ISIN', 'BLK Fund code', ...[...Array(IV)].flatMap((_, i) => [`Interval ${i + 1} % MV - Yesterday`, `Interval ${i + 1} % MV - Today`, `Interval ${i + 1} Change`]), 'Any change'];
+  const body = rows.map(r => [r.f.fa, r.f.code, r.f.name, r.k.code, r.k.isin, r.k.blk, ...r.cells.flatMap(c => { const a = pn(c.y), b = pn(c.t); return [a ?? c.y, b ?? c.t, a !== null && b !== null ? +(b - a).toFixed(6) : '']; }), r.changed ? 'Yes' : '']);
+  const fname = `CGT-VRR-Comparison-${DAY}`;
+  try {
+    if (!window.XLSX) { toast('Preparing Excel…'); await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'); }
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([head, ...body]);
+    ws['!cols'] = head.map((h, i) => ({ wch: i < 6 ? [8, 10, 40, 8, 15, 12][i] : 12 })); ws['!autofilter'] = { ref: ws['!ref'] };
+    XLSX.utils.book_append_sheet(wb, ws, 'Yesterday vs Today'); XLSX.writeFile(wb, fname + '.xlsx'); toast('Comparison downloaded');
+  } catch (e) {
+    saveBlob(new Blob(['﻿' + [head, ...body].map(r => r.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv' }), fname + '.csv'); toast('Excel library unavailable — downloaded CSV instead');
+  }
+}
+
+/* ===================== FORMS ===================== */
+function openModal(html) { const m = $('#modal'); m.onkeydown = null; m.classList.remove('wide-m'); m.innerHTML = html; $('#modalWrap').classList.add('show'); }
+function closeModal() { $('#modalWrap').classList.remove('show'); }
+function confirmBox(title, text, okLabel = 'Delete') {
+  return new Promise(res => {
+    openModal(`<div class="mh"><div class="m-ic" style="background:linear-gradient(135deg,#fb7185,#c81e1e)">${ic('alert', 18)}</div><div><h3>${esc(title)}</h3><p>${esc(text)}</p></div></div>
+      <div class="mf"><button class="btn ghost" id="cNo">Cancel</button><button class="btn red" id="cYes">${esc(okLabel)}</button></div>`);
+    $('#cNo').onclick = () => { closeModal(); res(false); };
+    $('#cYes').onclick = () => { closeModal(); res(true); };
+  });
+}
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = ic(err ? 'alert' : 'check', 16) + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, err ? 4500 : 2600);
+}
+function form({ icon = 'plus', title, sub = '', fields, ok = 'Save', onOk, danger }) {
+  openModal(`
+    <div class="mh"><div class="m-ic">${ic(icon, 18)}</div><div><h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button class="icon-btn" data-act="close-modal">${ic('x', 18)}</button></div>
+    <div class="mb">${fields.map(x => x.options ? `<div class="f"><label>${esc(x.label)}</label><select class="inp" id="ff-${x.key}">${Object.entries(x.options).map(([k, l]) => `<option value="${esc(k)}" ${x.value === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`
+      : `<div class="f"><label>${esc(x.label)}</label><input class="inp" id="ff-${x.key}" value="${esc(x.value ?? '')}" placeholder="${esc(x.ph || '')}" maxlength="${x.max || 160}" autocomplete="off" ${x.list ? `list="dl-${x.key}"` : ''}>${x.list ? `<datalist id="dl-${x.key}">${x.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}${x.hint ? `<div class="hint">${esc(x.hint)}</div>` : ''}</div>`).join('')}
+      <div class="merr" id="ffErr"></div></div>
+    <div class="mf">${danger ? `<button class="btn danger sm" id="ffDanger" style="margin-right:auto">${ic('trash', 14)} ${esc(danger.label)}</button>` : ''}<button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" id="ffOk">${ic('check', 15)} ${esc(ok)}</button></div>`);
+  const submit = () => { const v = {}; fields.forEach(x => v[x.key] = clean($('#ff-' + x.key).value, x.max || 160)); const err = onOk(v); if (err) $('#ffErr').textContent = err; else closeModal(); };
+  $('#ffOk').onclick = submit;
+  if (danger) $('#ffDanger').onclick = () => { closeModal(); setTimeout(danger.onClick, 160); };
+  $('#modal').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+  setTimeout(() => { const i = $('#modal input'); if (i) i.focus(); }, 50);
+}
+const allPeople = () => [...new Set(data.funds.map(f => f.person).filter(Boolean))].sort();
+const FA_OPTS = Object.fromEntries(CONFIG.fas.map(x => [x.id, x.name]));
+const fundFields = f => [
+  { key: 'code', label: 'Fund Code', value: f.code, ph: 'e.g. EGA0 or 828323', max: 40 },
+  { key: 'name', label: 'Fund Name (as in the client file)', value: f.name, ph: 'e.g. ISHARES AGRIBUSINESS UCITS ETF' },
+  { key: 'fa', label: 'Fund accountant', value: f.fa || ui.fa || 'SSB', options: FA_OPTS },
+  { key: 'type', label: 'Fund type', value: f.type || 'E', options: TYPES },
+  { key: 'person', label: 'Person responsible', value: f.person, ph: 'e.g. Riya', max: 60, list: allPeople(), hint: 'Pick an existing name or type a new one.' }];
+const checkFund = (v, id) => !v.code ? 'Please type the Fund Code.' : !v.name ? 'Please type the Fund Name.' : data.funds.some(f => f.id !== id && sameId(f.code, v.code)) ? `Fund ${v.code} already exists.` : '';
+const ACTIONS = {
+  addFund: () => form({ icon: 'layers', title: 'Add a fund', sub: 'It goes to the end of the list — use the arrows to place it', ok: 'Add fund', fields: fundFields({}),
+    onOk: v => { const err = checkFund(v); if (err) return err; const id = uid(); ui.open.add(id);
+      commit(d => d.funds.push({ id, fa: v.fa, code: v.code, name: v.name, person: v.person, type: TYPES[v.type] ? v.type : 'E', classes: [] }), `Fund ${v.code} added`); } }),
+  editFund: fid => { const f = FD(data, fid); form({ icon: 'pencil', title: `Edit fund ${f.code}`, fields: fundFields(f),
+    danger: { label: 'Delete fund', onClick: async () => { if (await confirmBox(`Delete fund ${f.code}?`, 'Removes the fund and its classes from the master — for everyone.')) commit(d => { d.funds = d.funds.filter(x => x.id !== fid); }, `Fund ${f.code} deleted`); } },
+    onOk: v => { const err = checkFund(v, fid); if (err) return err; commit(d => { const x = FD(d, fid); if (x) Object.assign(x, { code: v.code, name: v.name, fa: v.fa, person: v.person, type: TYPES[v.type] ? v.type : 'E' }); }, 'Fund updated'); reapplyAll(); } }); },
+  addClass: fid => { const f = FD(data, fid); form({ icon: 'layers', title: 'Add a class', sub: `${f.code} · ${f.name}`, ok: 'Add class',
+    fields: [{ key: 'code', label: 'Class Code', ph: 'e.g. A or 1', max: 20 }, { key: 'isin', label: 'Fund ISIN', ph: 'e.g. IE00B6R52143', max: 20 }, { key: 'blk', label: 'BLK Fund code', ph: 'e.g. ISAG', max: 30 }, { key: 'spb', label: 'No. of shares per basket', ph: 'e.g. 100000', max: 20, hint: 'Used to find the class when the software file has no ISIN.' }],
+    onOk: v => { if (!v.code) return 'Please type the class code.'; if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/i.test(v.isin)) return 'That ISIN does not look right (12 characters, e.g. IE00B6R52143).';
+      if (data.funds.some(x => x.classes.some(k => k.isin === v.isin.toUpperCase()))) return 'This ISIN is already used.';
+      if (v.spb && !cleanNum(v.spb)) return 'Shares per basket must be a number.';
+      commit(d => { const x = FD(d, fid); if (x) x.classes.push({ id: uid(), code: v.code, isin: v.isin.toUpperCase(), blk: v.blk, spb: cleanNum(v.spb) }); }, `Class ${v.code} added`); } }); },
+  editClass: (fid, kid) => { const f = FD(data, fid), k = f.classes.find(x => x.id === kid); form({ icon: 'pencil', title: `Edit class ${k.code}`, sub: `${f.code} · ${f.name}`,
+    fields: [{ key: 'code', label: 'Class Code', value: k.code, max: 20 }, { key: 'isin', label: 'Fund ISIN', value: k.isin, max: 20 }, { key: 'blk', label: 'BLK Fund code', value: k.blk, max: 30 }, { key: 'spb', label: 'No. of shares per basket', value: k.spb, max: 20, hint: 'Used to find the class when the software file has no ISIN.' }],
+    danger: { label: 'Delete class', onClick: async () => { if (await confirmBox(`Delete class ${k.code}?`, 'Removes it from the master — for everyone.')) commit(d => { const x = FD(d, fid); if (x) x.classes = x.classes.filter(y => y.id !== kid); }, 'Class deleted'); } },
+    onOk: v => { if (!v.code) return 'Class code cannot be empty.'; if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/i.test(v.isin)) return 'That ISIN does not look right.';
+      if (v.spb && !cleanNum(v.spb)) return 'Shares per basket must be a number.';
+      commit(d => { const x = FD(d, fid), y = x && x.classes.find(z => z.id === kid); if (y) Object.assign(y, { code: v.code, isin: v.isin.toUpperCase(), blk: v.blk, spb: cleanNum(v.spb) }); }, 'Class updated'); } }); }
+};
+
+/* ===================== SETTINGS / SYNC SETUP ===================== */
+function openSettings() {
+  const m = mode(), hasKey = !!(CONFIG.teamKey || localStorage.getItem(K.teamKey));
+  openModal(`
+    <div class="mh"><div class="m-ic">${ic('settings', 18)}</div><div><h3>Settings</h3><p>Your name, team sharing, fund master, backup</p></div><button class="icon-btn" data-act="close-modal">${ic('x', 18)}</button></div>
+    <div class="mb">
+      <div class="f"><label>Your name (shown next to your uploads)</label><div style="display:flex;gap:8px"><input class="inp" id="s-name" maxlength="60" value="${esc(localStorage.getItem(K.name) || '')}" placeholder="e.g. Smit" style="flex:1"><button class="btn soft sm" data-act="save-name">${ic('check', 14)} Save</button></div></div>
+      <div class="hr"></div>
+      <div class="conn ${m === 'live' ? 'ok' : 'bad'}">${ic(m === 'live' ? 'check' : 'alert', 15)} ${m === 'live' ? 'Team sharing is ON — everyone sees every upload' : hasKey ? 'Team sharing is set up but not connected on this computer' : 'Team sharing is not set up — uploads stay on this computer'}</div>
+      <div class="conn ${basketConn() ? 'ok' : 'bad'}">${ic(basketConn() ? 'check' : 'alert', 15)} ${basketConn() ? 'Basket Calculator connected — today\'s baskets are fetched live' : 'Basket Calculator not connected on this computer'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${m === 'live' && basketConn() ? '' : `<button class="btn primary sm" data-act="connect">${ic('link', 14)} Connect (team PIN, once)</button>`}
+        ${m === 'live' || basketConn() ? `<button class="btn ghost sm" data-act="disconnect">${ic('x', 14)} Disconnect this computer</button>` : ''}
+        <button class="btn ghost sm" data-act="recheck">${ic('refresh', 14)} Re-check today's uploads</button>
+        <button class="btn ghost sm" data-act="sync-setup">${ic('key', 14)} Team sync setup (admin)</button>
+      </div>
+      <div class="hr"></div>
+      <div class="sec-t">Software development status · applies to the whole team</div>
+      <label class="tick"><input type="checkbox" data-set="bnyId" ${data.settings.bnyId ? 'checked' : ''}><span><b>BNY: IDR development done</b><small>Ticked: the BNY software file already has "Total CGT ID" — taken from the file. Not ticked: an ID column with 0 is added before "Total CGT COP" for every interval.</small></span></label>
+      <label class="tick"><input type="checkbox" data-set="bnyCop" ${data.settings.bnyCop ? 'checked' : ''}><span><b>BNY: COP development done</b><small>Ticked: the BNY software file already has "Total CGT COP" — taken from the file. Not ticked: a COP column with 0 is added before "Total CGT in Base Currency" for every interval.</small></span></label>
+      <label class="tick"><input type="checkbox" data-set="iv8" ${data.settings.iv8 ? 'checked' : ''}><span><b>BNY: Interval 8 development done</b><small>Ticked: the software file already has all 8 intervals. Not ticked: the file has 5 intervals and Interval 6, 7, 8 are added with 0.</small></span></label>
+      <label class="tick"><input type="checkbox" data-set="ssbCop" ${data.settings.ssbCop ? 'checked' : ''}><span><b>SSB: COP development done</b><small>Ticked: the SSB software file already has "Total CGT COP" — taken from the file. Not ticked: a COP column with 0 is added after "Total CGT ID" for every interval.</small></span></label>
+      <label class="tick"><input type="checkbox" data-set="altMap" ${data.settings.altMap ? 'checked' : ''}><span><b>BNY: place the 5 software intervals as in the 30-11 client file</b><small>1% → Interval 2, 2% → 3, 5% → 6, 10% → 7, 50% → 8; Interval 1 (Default), 4 and 5 left blank. Not ticked: software Interval 1–5 → Interval 1–5.</small></span></label>
+      <div class="hr"></div>
+      <div class="sec-t">Fund master · ${data.funds.length} funds · ${data.funds.reduce((a, f) => a + f.classes.length, 0)} classes</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary sm" data-act="go-master">${ic('layers', 14)} Open fund master</button>
+        <button class="btn ghost sm" data-act="master-dl">${ic('download', 14)} Download fund master</button>
+        <button class="btn ghost sm" data-act="export">${ic('download', 14)} Backup (JSON)</button>
+        <button class="btn ghost sm" data-act="import">${ic('upload', 14)} Import backup (replaces all)</button>
+        <button class="btn danger sm" data-act="clear-today">${ic('trash', 14)} Clear today's uploads</button>
+      </div>
+    </div>
+    <div class="mf"><button class="btn primary" data-act="close-modal">Done</button></div>`);
+}
+function openConnect() {
+  openModal(`
+    <div class="mh"><div class="m-ic">${ic('link', 18)}</div><div><h3>Connect to team</h3><p>Once per computer — unlocks team sharing and the Basket Calculator figures. The tool itself never asks for a PIN.</p></div><button class="icon-btn" data-act="close-modal">${ic('x', 18)}</button></div>
+    <div class="mb"><div class="f"><label>Team PIN</label><input class="inp pin-in" id="c-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div class="merr" id="c-err"></div></div>
+    <div class="mf"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" data-act="do-connect">${ic('link', 15)} Connect</button></div>`);
+  $('#modal').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doConnect(); } };
+  setTimeout(() => $('#c-pin').focus(), 50);
+}
+async function doConnect(pinArg, fromHome) {
+  const say = (m, err) => { if (fromHome) { if (m) toast(m, err); } else { $('#c-err').style.color = err ? '' : 'var(--muted)'; $('#c-err').textContent = m; } };
+  const f = lsGet(K.fail, { n: 0, until: 0 });
+  if (f.until > Date.now()) { say(`Too many attempts — try again in ${Math.ceil((f.until - Date.now()) / 60000)} min.`, true); return; }
+  const pin = fromHome ? pinArg : $('#c-pin').value.trim(); say(fromHome ? '' : 'Checking…');
+  let team = false, bask = false;
+  for (const code of [CONFIG.teamKey, localStorage.getItem(K.teamKey)].filter(Boolean)) {
+    try { const t = await openTeamKey(pin, code); lsSet(K.tok, t); session.token = t.t; session.conn = { owner: t.owner, repo: t.repo, branch: t.branch, path: t.path }; team = true; break; } catch (e) {}
+  }
+  if (CONFIG.basketKey) { try { const b = await openTeamKey(pin, CONFIG.basketKey); lsSet(K.btok, b); bask = true; } catch (e) {} }
+  if (team || bask) {
+    lsSet(K.fail, { n: 0, until: 0 }); if (!fromHome) closeModal();
+    toast(`Connected — ${[team && 'team sharing', bask && 'Basket Calculator'].filter(Boolean).join(' and ')} ON for this computer`);
+    if (team) await pull(true, true);
+    if (bask) await autoBaskets(true, false);
+    render(); return;
+  }
+  f.n++; if (f.n % 5 === 0) f.until = Date.now() + 60000 * Math.pow(2, f.n / 5 - 1); lsSet(K.fail, f);
+  say('Wrong PIN.', true);
+}
+function openSyncSetup() {
+  const c = gh();
+  openModal(`
+    <div class="mh"><div class="m-ic">${ic('key', 18)}</div><div><h3>Team sync setup</h3><p>Admin only · done once for the whole team</p></div><button class="icon-btn" data-act="close-modal">${ic('x', 18)}</button></div>
+    <div class="mb">
+      <div class="note" style="margin-bottom:14px"><b>Before you start (on GitHub):</b><ol><li>Create a <b>private</b> repo named <b>cgt-data</b> (tick “Add a README”).</li><li>Settings → Developer settings → Fine-grained tokens → Generate. Repository access: <b>only cgt-data</b>. Permission: <b>Contents → Read and write</b>.</li></ol></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f"><label>GitHub username</label><input class="inp" id="k-owner" value="${esc(c.owner || 'gmktax')}"></div>
+        <div class="f"><label>Private data repo</label><input class="inp" id="k-repo" value="${esc(c.repo)}"></div>
+      </div>
+      <div class="f"><label>Access key (token)</label><input class="inp" id="k-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></div>
+      <div class="f"><label>Team PIN (same as your other tools)</label><input class="inp" id="k-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="conn wait" id="k-state">${ic('lock', 15)} The key is locked with the PIN before it goes into the file.</div>
+      <div id="k-out" class="hidden"><div class="f"><label>Copy this line into index.html (replace the <b>teamKey: ''</b> line), then upload</label>
+        <textarea class="inp" id="k-code" rows="4" readonly style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px"></textarea></div>
+        <button class="btn soft sm" data-act="copy-key">${ic('check', 14)} Copy line</button></div>
+    </div>
+    <div class="mf"><button class="btn ghost" data-act="close-modal">Close</button><button class="btn primary" data-act="gen-key">${ic('key', 15)} Test & generate</button></div>`);
+}
+async function genTeamKey() {
+  const st = $('#k-state');
+  const conn = { owner: $('#k-owner').value.trim(), repo: $('#k-repo').value.trim() || CONFIG.github.repo, branch: CONFIG.github.branch, path: CONFIG.github.path };
+  const token = $('#k-token').value.trim(), pin = $('#k-pin').value.trim();
+  st.className = 'conn wait'; st.innerHTML = ic('refresh', 15) + ' Checking access…';
+  try {
+    if (!conn.owner) throw new Error('Enter your GitHub username');
+    if (!/^\d{4,8}$/.test(pin)) throw new Error('Enter the team PIN (digits)');
+    const c = gh({ ...conn, token }); validConn(c);
+    const r = await ghGet(c);
+    const base = r.data ? normalize(r.data) : clone(data); stamp(base);
+    const res = await ghPut(base, r.sha, c); if (res.conflict) throw new Error('Someone saved at the same moment — try again');
+    const code = await lockTeamKey(pin, { t: token, ...conn });
+    localStorage.setItem(K.teamKey, code); lsSet(K.tok, { t: token, ...conn });
+    session.token = token; session.conn = conn; data = base; saveLocal(); render();
+    lastSync = new Date(); setSync('synced');
+    st.className = 'conn ok'; st.innerHTML = ic('check', 15) + ' Connected. Team sharing is ON on this computer.';
+    $('#k-code').value = `  teamKey: '${code}',`; $('#k-out').classList.remove('hidden');
+  } catch (err) { st.className = 'conn bad'; st.innerHTML = ic('alert', 15) + ' ' + esc(err.message); }
+}
+function downloadMaster() {
+  const rows = [['Fund accountant', 'Fund Code', 'Fund Name', 'Fund type', 'Person responsible', 'Class Code', 'Fund ISIN', 'BLK Fund code', 'No of shares per Basket'], ...ordered().flatMap(f => f.classes.map(k => [f.fa, f.code, f.name, TYPES[f.type], f.person, k.code, k.isin, k.blk, k.spb]))];
+  saveBlob(new Blob(['﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv' }), `CGT-fund-master-${DAY}.csv`);
+}
+async function importData(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { toast('That file is not a valid backup', true); return; }
+  if (!d || !Array.isArray(d.funds)) { toast('That file is not a GMK CGT Estimate backup', true); return; }
+  const nd = normalize(d);
+  if (!(await confirmBox('Replace all data?', `Loads ${plural(nd.funds.length, 'fund')} from ${file.name}. Everything in the tool is replaced — for the whole team.`, 'Replace all'))) return;
+  commit(d0 => { d0.funds = clone(nd.funds); d0.days = clone(nd.days); }, 'Backup imported');
+}
+
+/* ===================== EVENTS ===================== */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'fq') { ui.q = t.value; $('#fundList').innerHTML = fundListHtml(ui.fa); return; }
+  if (t.id === 'cmpQ') { ui.cmp.q = t.value; renderCmpTable(); return; }
+  if (t.id === 'mq') { ui.mq = t.value; render(); return; }
+  if (t.dataset.mf && ui.master) {
+    const f = ui.master.funds.find(x => x.id === t.dataset.mf); if (!f) return;
+    const k = t.dataset.mk ? f.classes.find(x => x.id === t.dataset.mk) : null, key = t.dataset.k;
+    (k || f)[key] = key === 'isin' ? t.value.toUpperCase() : t.value;
+    if (key === 'isin') t.classList.toggle('bad', !!t.value && !ISIN_RE.test(up(t.value)));
+    if (!ui.master.dirty) {
+      ui.master.dirty = true; const pos = t.selectionStart, sel = `[data-mf="${t.dataset.mf}"]${t.dataset.mk ? `[data-mk="${t.dataset.mk}"]` : ':not([data-mk])'}[data-k="${key}"]`;
+      render(); const n = document.querySelector(sel); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+    return;
+  }
+  if (t.id === 'cmpThr') { ui.cmp.thr = t.value; renderCmpTable(); return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'upFile' && t.files.length) { handleUploads([...t.files], ui.uploadFid); return; }
+  if (t.id === 'yFile' && t.files.length) { handleYest(t.files[0]); return; }
+  if (t.id === 'mFile' && t.files.length) { importMaster(t.files[0]); return; }
+  if (t.id === 'bFile' && t.files.length) { (async () => { for (const f of t.files) await handleBasketFile(f); })(); return; }
+  if (t.id === 'importFile' && t.files.length) { importData(t.files[0]); return; }
+  if (t.id === 'fp') { ui.person = t.value; $('#fundList').innerHTML = fundListHtml(ui.fa); return; }
+  if (t.id === 'cmpFa') { ui.cmp.fa = t.value; renderCmpTable(); return; }
+  if (t.id === 'mfa') { ui.mfa = t.value; render(); return; }
+  if (t.dataset.mf && ui.master && t.tagName === 'SELECT') { const f = ui.master.funds.find(x => x.id === t.dataset.mf); if (f) { f[t.dataset.k] = t.value; ui.master.dirty = true; render(); } return; }
+  if (t.dataset.set) { const k = t.dataset.set, on = t.checked; commit(d => { d.settings = cleanSet(d.settings); d.settings[k] = on; }, k === 'altMap' ? `Saved for the whole team — today's BNY uploads re-placed` : `Saved for the whole team — applies to files uploaded from now on`); if (k === 'altMap') reapplyAll(true); return; }
+  if (t.id === 'valDate' && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { const v = t.value; commit(d => { dayOf(d, DAY).valDate = v; }, `Val. date set to ${fmtD(v)}`); }
+});
+document.addEventListener('click', async e => {
+  if (e.target === $('#modalWrap')) { closeModal(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act, fid = a.dataset.fid;
+  switch (act) {
+    case 'home': go(''); break;
+    case 'open-fa': go('fa/' + a.dataset.fa); break;
+    case 'go-compare': go('compare'); break;
+    case 'go-master': closeModal(); go('master'); break;
+    case 'm-save': saveMaster(); break;
+    case 'm-discard': if (await confirmBox('Discard master changes?', 'Your edits on this page will be lost.', 'Discard')) { ui.master = null; render(); } break;
+    case 'm-add-fund': { const M0 = mDraft(), fa = ui.mfa || 'SSB'; const f = { id: uid(), fa, code: '', name: '', person: '', type: 'E', classes: [{ id: uid(), code: '', isin: '', blk: '', spb: '' }] }; M0.funds.push(f); M0.dirty = true; ui.mq = ''; render(); setTimeout(() => { const i = document.querySelector(`[data-mf="${f.id}"][data-k="code"]`); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 30); break; }
+    case 'm-add-class': { const M0 = mDraft(), f = M0.funds.find(x => x.id === fid); f.classes.push({ id: uid(), code: '', isin: '', blk: '', spb: '' }); M0.dirty = true; render(); break; }
+    case 'm-del-class': { const M0 = mDraft(), f = M0.funds.find(x => x.id === fid); f.classes = f.classes.filter(k => k.id !== a.dataset.kid); M0.dirty = true; render(); break; }
+    case 'm-del-fund': { const M0 = mDraft(), f = M0.funds.find(x => x.id === fid); if (!(await confirmBox(`Delete fund ${f.code || '(new)'}?`, 'Removed from the master when you click Save.', 'Delete'))) break; M0.funds = M0.funds.filter(x => x.id !== fid); M0.dirty = true; render(); break; }
+    case 'm-move': { const M0 = mDraft(), i = M0.funds.findIndex(x => x.id === fid), dir = +a.dataset.dir; let j = i + dir; while (j >= 0 && j < M0.funds.length && M0.funds[j].fa !== M0.funds[i].fa) j += dir; if (j < 0 || j >= M0.funds.length) break; [M0.funds[i], M0.funds[j]] = [M0.funds[j], M0.funds[i]]; M0.dirty = true; render(); break; }
+    case 'm-import': $('#mFile').value = ''; $('#mFile').click(); break;
+    case 'toggle-fund': ui.open.has(fid) ? ui.open.delete(fid) : ui.open.add(fid); render(); break;
+    case 'toggle-all': { const fs = fundsOf(ui.fa), all = fs.every(f => ui.open.has(f.id)); fs.forEach(f => all ? ui.open.delete(f.id) : ui.open.add(f.id)); render(); break; }
+    case 'clear-filter': ui.q = ''; ui.person = ''; render(); break;
+    case 'pick-fund': ui.q = a.dataset.q; ui.person = ''; render(); break;
+    case 'upload': e.stopPropagation(); ui.uploadFid = fid; $('#upFile').value = ''; $('#upFile').click(); break;
+    case 'upload-many': ui.uploadFid = null; $('#upFile').value = ''; $('#upFile').click(); break;
+    case 'home-connect': await doConnect($('#hc-pin').value.trim(), true); break;
+    case 'drawer-connect': openConnect(); break;
+    case 'upload-basket': $('#bFile').value = ''; $('#bFile').click(); break;
+    case 'fetch-baskets': await autoBaskets(true, false); break;
+    case 'bk-btn': if (basketConn()) await autoBaskets(true, false); else openConnect(); break;
+    case 'recheck': reapplyAll(); break;
+    case 'upload-yest': $('#yFile').value = ''; $('#yFile').click(); break;
+    case 'view': e.stopPropagation(); openDrawer(fid); break;
+    case 'close-drawer': closeDrawer(); break;
+    case 'dl-fund': downloadFund(fid); break;
+    case 'rm-upload': { const f = FD(data, fid); if (!(await confirmBox(`Remove today's upload for ${f.code}?`, 'The fund goes back to pending.', 'Remove'))) break; const code = fkey(f); commit(d => { const dd = d.days[DAY]; if (dd) delete dd.uploads[code]; }, `${f.code}: upload removed`); break; }
+    case 'move': { e.stopPropagation(); const f = FD(data, fid), dir = +a.dataset.dir, same = fundsOf(f.fa), j = same.indexOf(f) + dir; if (j < 0 || j >= same.length) break; const other = same[j].id;
+      commit(d => { const x = d.funds.findIndex(z => z.id === fid), y = d.funds.findIndex(z => z.id === other); if (x >= 0 && y >= 0) [d.funds[x], d.funds[y]] = [d.funds[y], d.funds[x]]; }); break; }
+    case 'add-fund': ACTIONS.addFund(); break;
+    case 'edit-fund': e.stopPropagation(); ACTIONS.editFund(fid); break;
+    case 'add-class': ACTIONS.addClass(fid); break;
+    case 'edit-class': ACTIONS.editClass(fid, a.dataset.kid); break;
+    case 'consol': downloadConsol(); break;
+    case 'dl-bny': downloadConsol({ fa: 'BNY', noIdCop: true }); break;
+    case 'cmp-only': ui.cmp.only = a.dataset.v === '1'; renderCompare($('#page')); break;
+    case 'cmp-dl': downloadCmp(); break;
+    case 'settings': openSettings(); break;
+    case 'close-modal': closeModal(); break;
+    case 'save-name': localStorage.setItem(K.name, clean($('#s-name').value, 60)); toast('Name saved'); break;
+    case 'connect': openConnect(); break;
+    case 'do-connect': doConnect(); break;
+    case 'disconnect': localStorage.removeItem(K.tok); localStorage.removeItem(K.btok); session.token = ''; session.conn = null; setSync('local'); closeModal(); toast('Disconnected — this computer now works on its own'); break;
+    case 'sync-setup': openSyncSetup(); break;
+    case 'gen-key': genTeamKey(); break;
+    case 'copy-key': { const t = $('#k-code'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (err) { document.execCommand('copy'); } toast('Copied — paste it into index.html'); break; }
+    case 'refresh': if (mode() === 'local') toast('Team sharing is not connected — open Settings'); else await pull(true); break;
+    case 'master-dl': downloadMaster(); break;
+    case 'export': saveBlob(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `GMK-CGT-backup-${DAY}.json`); break;
+    case 'import': $('#importFile').value = ''; $('#importFile').click(); break;
+    case 'clear-today': if (await confirmBox('Clear today\'s uploads?', 'Every fund goes back to pending for today — for the whole team.', 'Clear')) commit(d => { delete d.days[DAY]; }, 'Today\'s uploads cleared'); break;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modalWrap').classList.contains('show')) closeModal(); else if (ui.drawer) closeDrawer(); } });
+
+/* ===================== START ===================== */
+(function start() {
+  paintIcons();
+  const t = lsGet(K.tok, null);
+  if (t && t.t) { session.token = t.t; session.conn = { owner: t.owner, repo: t.repo, branch: t.branch, path: t.path }; }
+  routeFromHash(); render(); setSync(mode() === 'live' ? 'synced' : 'local'); setBk();
+  autoBaskets(true);
+  setInterval(() => { if (!document.hidden) autoBaskets(true); }, 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - bk.at > 2 * 60000) autoBaskets(true); });
+  if (mode() === 'live') pull(true, true);
+  setInterval(() => pull(false), CONFIG.pollSeconds * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(false); });
+  // Midnight reset: a new day starts with every fund pending (yesterday's uploads stay for the comparison)
+  setInterval(() => { const now = todayKey(); if (now === DAY) return; DAY = now; closeDrawer(); render(); toast('New day — upload today\'s CSVs'); }, 20000);
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.body.innerHTML = ''; } }
+})();
+</script>
+</body>
+</html>
