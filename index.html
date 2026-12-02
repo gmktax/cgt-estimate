@@ -33,6 +33,30 @@ input,select{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .logo{display:grid;place-items:center;color:#fff;background:var(--grad-brand);font-weight:800;letter-spacing:.02em;box-shadow:0 8px 20px rgba(47,91,234,.35)}
 
+/* ---------- LOCK ---------- */
+.lock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 600px at 15% 10%,#2443a8 0%,transparent 60%),radial-gradient(900px 600px at 90% 90%,#0b5566 0%,transparent 60%),var(--navy);transition:opacity .35s ease}
+.lock.out{opacity:0;pointer-events:none}
+.lock::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at center,#000 30%,transparent 75%)}
+.lock-card{position:relative;width:340px;max-width:calc(100vw - 32px);background:rgba(255,255,255,.98);border-radius:22px;padding:32px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center}
+.lock-card .logo{width:60px;height:60px;border-radius:17px;margin:0 auto 16px;font-size:17px}
+.lock-card h1{font-size:20px;font-weight:800;letter-spacing:-.015em}
+.lock-card h1 span{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lock-card p{color:var(--muted);font-size:13px;margin-top:4px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:24px 0 22px}
+.pin-dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);transition:all .15s}
+.pin-dots span.on{background:var(--brand-2);border-color:var(--brand-2)}
+.pin-dots.err span{border-color:var(--bad-c);background:var(--bad-c)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{height:54px;border-radius:12px;background:#f3f5fa;font-size:20px;font-weight:600;transition:background .12s,transform .08s;display:grid;place-items:center}
+.key:hover{background:#e8ecf5}
+.key:active{transform:scale(.96);background:#dde3f0}
+.key.blank{visibility:hidden}
+.lock-msg{height:18px;margin-top:14px;font-size:12.5px;color:var(--bad);font-weight:500}
+.lock-foot{margin-top:6px;font-size:11.5px;color:var(--faint);display:flex;gap:6px;align-items:center;justify-content:center}
+
 /* ---------- TOP BAR ---------- */
 .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1320px;margin:0 auto;height:64px;padding:0 24px;display:flex;align-items:center;gap:14px}
@@ -284,6 +308,8 @@ input,select{font:inherit;color:inherit}
 .mt tr.mfund .mi[data-k="code"]{font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .mt .mi[data-k="isin"],.mt .mi[data-k="blk"]{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .mt .mi[data-k="spb"]{text-align:right}
+.auto-spb{display:inline-flex;flex-direction:column;align-items:flex-end;padding:2px 7px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.auto-spb small{font-size:10.5px;font-weight:600;color:#9a5206}
 .mt .mi[data-k="name"]{min-width:200px;width:100%}
 .mt td:last-child{width:1%;white-space:nowrap}
 .res{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:10px;margin-bottom:6px;font-size:12.5px;border:1px solid var(--line)}
@@ -311,7 +337,19 @@ input,select{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-<div id="app">
+<!-- ============ LOCK ============ -->
+<div class="lock" id="lock">
+  <div class="lock-card" id="lockCard">
+    <div class="logo">GMK</div>
+    <h1>GMK <span>CGT Estimate</span></h1>
+    <p>Enter your 4-digit PIN to continue</p>
+    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="keypad" id="keypad"></div>
+    <div class="lock-msg" id="lockMsg"></div>
+    <div class="lock-foot"><span data-icon="lock" data-size="12"></span> Encrypted · Authorised GMK team members only</div>
+  </div>
+</div>
+<div id="app" class="hidden">
   <header class="topbar">
     <div class="topbar-in">
       <div class="brand" data-act="home" title="Home">
@@ -326,6 +364,7 @@ input,select{font:inherit;color:inherit}
         <button class="sync" id="sync" data-act="settings" title="Sync status"><span class="d"></span><span class="t">On this device</span></button>
         <button class="icon-btn" data-act="refresh" title="Get latest from team"><span data-icon="refresh" data-size="17"></span></button>
         <button class="icon-btn" data-act="settings" title="Settings"><span data-icon="settings" data-size="17"></span></button>
+        <button class="icon-btn" data-act="lock" title="Lock"><span data-icon="logout" data-size="17"></span></button>
       </div>
     </div>
   </header>
@@ -349,7 +388,11 @@ const CONFIG = {
   // No PIN is needed to use this tool. Team sharing (everyone sees everyone's uploads) is OPTIONAL:
   // Settings → Team sync setup (admin, one time) creates a line to paste below. Each person then enters
   // the team PIN ONCE on their own computer (Settings → Connect) — after that it is remembered on that device.
-  teamKey: '',
+  // Same team PIN as GMK WorkBoard and the Basket Calculator. Stored only as a hash: SHA-256 of "gmk-workboard:" + PIN
+  pinHash: 'd7837ec786cd9e72ed8e0c3fae769aa7f84fb5ba57f6db930d1ececa875235e8',
+  maxAttempts: 5,          // wrong PINs before a timed lock-out
+  autoLockMinutes: 15,     // lock automatically after inactivity
+  teamKey: 'WB1.eyJzIjoiYlhTZ2dqdHVDRy93bStTQ2d1aUpDQT09IiwiaSI6Ii9aaTZBc2xVRFJpVkU0MTgiLCJjIjoieGZzY3poWUNDS1NwL3BWVzB5ai9TdUJPOVdXVXVmNlBVRnJrYlUvc0ZNRld5cVFHNmpIZEhWTVFZZkNSZHJiZ2Z1NDlFMW9BZlh6bE5MWi8xTjE0SFlVZUFPZWV6bUxpOGZtZ2pNbHVQOGFDbFV5ODQweDBkLy9tSTlMSkNYQWdJOWRCUm1lVzV3OGhmZzJxRHY3aTZnVzlkVzUreUtRUGdYUnhwM2RkTWZkTEtQRE01SzNnQ2pYNGIwZi9ZdHEwWlFzVjQ5aEtTbFV0dGlBc2czaE53VEhQamRvamhvaktGRDBDRmhVVWNoM0Z2K0x0alJCQk84TTFXUT09In0=',
   github: { owner: '', repo: 'cgt-data', branch: 'main', path: 'data.json' },
   // GMK Basket Calculator's key (same line as in its index.html, locked with the same team PIN) — lets this tool READ today's baskets
   basketKey: 'WB1.eyJzIjoiZTJpVjByRkFseVdsRmNFS004YjloQT09IiwiaSI6IkUwbmRlUGJrTHdsdFRyVGwiLCJjIjoiWncvMEM0MGtTRy93Z3habnl3SGVrZHJZd05vMmdpWlJNVVpITkZNUjdEZTRpVDdQUXZMYTJ6U3hiaFZjejZlc1hqcFl5dEtzS1JBNjkzUHpHSzlqMkRYOEhHcUgybzJFOWpHWTVFSmdBZVY1YXNNcVNGRm8wUVhtdkJab1BoaWNCbDBlSVU2WndYVGY2YUxuU0JQVlBkYVFWaVdxS3NqOGd2Y20ySjdGMTVSbUxxNkZnZkIwWjZWZytrS095N1Nodi96ejVpVnRkbndidkJybk0wN1lCN0lXM1l3Z2tuUnlpQitpNEo5bnBReG5hSFB2bTB4U3VHVUp3ekVKcUE9PSJ9',
@@ -411,6 +454,8 @@ const IC = {
   eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   compare:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
   calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+  back:'<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/>',
   link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
 };
 const ic = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
@@ -428,7 +473,7 @@ const safeId = v => /^[A-Za-z0-9_-]{1,40}$/.test(String(v || '')) ? String(v) : 
 const up = s => String(s ?? '').trim().toUpperCase();
 const sameId = (a, b) => up(a).replace(/^0+(?=.)/, '') === up(b).replace(/^0+(?=.)/, '');
 const fkey = f => up(f.code);
-const K = { data: 'cgt.data', tok: 'cgt.tok', btok: 'cgt.btok', teamKey: 'cgt.teamKey', name: 'cgt.name', fail: 'cgt.fail' };
+const K = { salt: 'cgt.salt', data: 'cgt.data', tok: 'cgt.tok', btok: 'cgt.btok', teamKey: 'cgt.teamKey', name: 'cgt.name', fail: 'cgt.fail' };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('This browser\'s storage is full', true); } };
 const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -525,7 +570,7 @@ const haveCids = f => { const u = upOf(f); return new Set(u ? u.rows.map(r => r.
 const missingOf = f => { const s = haveCids(f); return f.classes.filter(k => !s.has(k.id)); };
 const isPending = f => f.classes.length > 0 && missingOf(f).length > 0;     // a fund is done only when EVERY class has its row
 
-let data = normalize(lsGet(K.data, null));
+let data = normalize(null);          // real data is loaded from the encrypted copy after the PIN
 
 /* ===================== READ FILES ===================== */
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
@@ -602,7 +647,7 @@ const SOFT_FIXED = [[1, ['fundcode']], [2, ['fundname']], [3, ['fundisin', 'isin
 const ALT_POS = [2, 3, 6, 7, 8];   // 30-11 placement: software 1%, 2%, 5%, 10%, 50% → Interval 2, 3, 6, 7, 8
 /* Fund ID + NAV → fund and class, using today's Basket Calculator figures (the pair is unique) */
 function navMap(fileFund, navStr, sn) {
-  if (!sn) return { err: 'Basket Calculator figures are not loaded today — connect it (top bar) or upload the Basket Excel, then upload again' };
+  if (!sn) return { err: 'Basket Calculator figures are not loaded today — fill the Basket Calculator first (or upload its Excel), then upload again' };
   const nav = pn(navStr); if (nav === null) return { err: 'no NAV (Base CCY) in the file' };
   if (!fileFund) return { err: 'no Fund Code in the file' };
   const dp = Math.min(6, (String(navStr).split('.')[1] || '').length), rnd = x => Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
@@ -719,11 +764,11 @@ function basketSnapshot(bd) {
   })));
   return items;
 }
-const basketConn = () => { const b = lsGet(K.btok, null); return b && b.t ? b : null; };
+const basketConn = () => (session.btok && session.btok.t ? session.btok : null);   // opened with the PIN at unlock, kept in memory only
 const snap = () => today().baskets;
 const bk = { at: 0, err: '', busy: false };       // this computer's last live fetch
 async function fetchBaskets(quiet) {
-  const b = basketConn(); if (!b) throw new Error('This computer is not connected to the Basket Calculator yet — click "Connect Basket Calculator" and enter the team PIN once');
+  const b = basketConn(); if (!b) throw new Error('The Basket Calculator key did not open — upload its "Download Excel" file instead');
   const r = await ghGet(gh({ owner: b.owner, repo: b.repo, branch: b.branch, path: b.path, token: b.t }));
   if (!r.data) throw new Error('The Basket Calculator has no data yet');
   const items = basketSnapshot(r.data), at = new Date().toISOString(), by = localStorage.getItem(K.name) || '';
@@ -739,15 +784,15 @@ async function autoBaskets(force, quiet = true) {
   if (!basketConn() || bk.busy) { setBk(); return; }
   if (!force && Date.now() - bk.at < 60000) return;
   bk.busy = true; setBk();
-  try { const r = await fetchBaskets(quiet); if (r.changed) reapplyAll(true); }
+  try { const r = await fetchBaskets(quiet); if (r.changed) { syncBondSpb(); reapplyAll(true); } }
   catch (e) { bk.err = e.message; if (!quiet) toast(e.message, true); }
   bk.busy = false; setBk(); if (ui.page === 'home') render();
 }
 function setBk() {
   const el = $('#bkBtn'); if (!el) return; const s = snap();
   el.className = 'sync ' + (!basketConn() ? (s ? 'synced' : 'error') : bk.busy ? 'saving' : bk.err ? 'error' : s ? 'synced' : 'pending');
-  el.querySelector('.t').textContent = !basketConn() ? (s ? `Baskets · ${s.src === 'excel' ? 'Excel' : 'shared'} ${fmtTime(s.at)}` : 'Connect Basket Calculator') : bk.busy ? 'Baskets · fetching…' : bk.err ? 'Baskets · error' : s ? `Baskets · ${fmtTime(s.at)}` : 'Baskets · none today';
-  el.title = bk.err || (basketConn() ? 'Fetched automatically every 5 minutes — click to fetch now' : 'Click to connect this computer to the Basket Calculator (team PIN, once)');
+  el.querySelector('.t').textContent = !basketConn() ? (s ? `Baskets · ${s.src === 'excel' ? 'Excel' : 'shared'} ${fmtTime(s.at)}` : 'Baskets · not connected') : bk.busy ? 'Baskets · fetching…' : bk.err ? 'Baskets · error' : s ? `Baskets · ${fmtTime(s.at)}` : 'Baskets · none today';
+  el.title = bk.err || (basketConn() ? 'Fetched automatically every 5 minutes — click to fetch now' : 'Upload the Basket Calculator Excel on the home page');
 }
 async function handleBasketFile(file) {
   let rows; try { rows = await readRows(file); } catch (e) { toast(`${file.name}: could not read`, true); return; }
@@ -768,7 +813,7 @@ async function handleBasketFile(file) {
   // several Basket Calculator files (one per client) can be loaded — they are added together
   commit(d => { const day = dayOf(d, DAY), old = day.baskets && day.baskets.src === 'excel' ? day.baskets.items.filter(x => x.client !== file.name) : [];
     day.baskets = { at: t, by, src: 'excel', file: [...new Set([...old.map(x => x.client), file.name])].join(', '), items: [...old, ...items] }; }, `${file.name}: ${items.length} classes loaded`);
-  reapplyAll();
+  syncBondSpb(); reapplyAll();
 }
 function findItem(items, fund, k) {
   let it = k.isin && items.find(x => x.isin && x.isin === k.isin); if (it) return it;
@@ -827,6 +872,17 @@ function replace5(u) {
   });
   u.map = want;
 }
+/* Bond funds: keep the Fund master's "No of shares per Basket" = today's SHARES OUTSTANDING from the Basket Calculator */
+function syncBondSpb() {
+  const sn = snap(); if (!sn) return 0;
+  const upd = [];
+  data.funds.filter(dashFor).forEach(f => f.classes.forEach(k => {
+    const it = findItem(sn.items, f, k);
+    if (it && it.so > 0 && cleanNum(k.spb) !== String(it.so)) upd.push({ fid: f.id, kid: k.id, so: String(it.so) });
+  }));
+  if (upd.length) commit(d => upd.forEach(x => { const f = FD(d, x.fid), k = f && f.classes.find(c => c.id === x.kid); if (k) k.spb = x.so; }));
+  return upd.length;
+}
 function reapplyAll(quiet) {
   const sn = snap(), ups = today().uploads, upd = {};
   Object.entries(ups).forEach(([code, u]) => { const f = data.funds.find(x => fkey(x) === code); if (!f) return; const c = clone(u); replace5(c); c.bw = bake(f, c, sn); upd[code] = { rows: c.rows, bw: c.bw, map: c.map }; });
@@ -871,7 +927,7 @@ async function handleUploads(files, fundId) {
     const h = findHeader(rows);
     if (h < 0) { out(file, 'x', 'no header row found — is this the "Classwise CGT - Fundwise" CSV?'); continue; }
     const cm = colMap(rows[h]), soft = isSoftware(rows[h]);
-    if (soft && !snap()) { out(file, 'x', 'aborted — Basket Calculator figures are not loaded today, so Fund ID + NAV cannot be mapped. Connect it (top bar) or upload the Basket Excel, then upload again.'); continue; }
+    if (soft && !snap()) { out(file, 'x', 'aborted — Basket Calculator figures are not loaded today, so Fund ID + NAV cannot be mapped. Fill the Basket Calculator first (or upload its Excel on the home page), then upload again.'); continue; }
     const codes = cm[M.fund] >= 0 ? [...new Set(bodyRows(rows, h).map(r => cell(r[cm[M.fund]]).trim()).filter(Boolean))] : [];
     let targets;
     if (codes.length) {
@@ -1007,7 +1063,7 @@ async function downloadConsol(opt = {}) {
 }
 
 /* ===================== SYNC (optional) ===================== */
-const session = { token: '', conn: null };
+const session = { token: '', conn: null, btok: null, key: null, pin: '' };
 const te = new TextEncoder(), td = new TextDecoder();
 const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
@@ -1062,7 +1118,8 @@ function setSync(state, msg = '') {
   const txt = { local: 'This device only', pending: 'Unsaved changes', saving: 'Saving…', synced: 'Team synced' + (lastSync ? ' · ' + fmtTime(lastSync.toISOString()) : ''), error: 'Sync error' }[state];
   el.querySelector('.t').textContent = txt; el.title = msg || txt;
 }
-const saveLocal = () => lsSet(K.data, data);
+// The copy kept on this computer is encrypted with the PIN (AES-256) — nothing readable is left in the browser
+const saveLocal = () => { if (session.key) seal(session.key, data).then(b => lsSet(K.data, { sealed: b })).catch(() => {}); };
 function stamp(d) { d.updatedAt = new Date().toISOString(); d.rev = uid(); }
 // Every change is a small function: it runs here at once, then again on the newest copy from GitHub,
 // so two people uploading at the same time never wipe out each other's work.
@@ -1178,17 +1235,10 @@ function renderHome(pg) {
           <span class="pick-go">Open ${esc(fa.short)} ${ic('arrowR', 16)}</span>
         </div></div>`;
     }).join('')}</div>
-    ${!basketConn() ? `<div class="connect-card">
-      <div class="s-ic" style="background:linear-gradient(135deg,#b45309,#f2a33a)">${ic('link', 22)}</div>
-      <div style="flex:1;min-width:260px"><div class="s-t">Connect this computer to the Basket Calculator — once</div>
-        <div class="s-s">The Basket Calculator's figures are in a private, PIN-locked store. Enter the team PIN one time on this computer; after that Total baskets, shares per basket, NAV and interval baskets are fetched <b>automatically</b> (on opening, every 5 minutes and before every upload). No PIN is ever asked again.</div></div>
-      <input class="inp pin-in" id="hc-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off" style="width:130px">
-      <button class="btn primary" data-act="home-connect">${ic('link', 15)} Connect</button>
-    </div>` : ''}
     <div class="strip" style="--sg:linear-gradient(135deg,#b45309,#f2a33a)">
       <div class="s-ic">${ic('layers', 22)}</div>
-      <div><div class="s-t">Basket Calculator figures for today</div><div class="s-s">${sn ? `<b style="color:var(--ok)">${plural(sn.items.length, 'class', 'classes')} loaded</b> · ${sn.src === 'live' ? 'fetched' : 'from ' + esc(sn.file)} at ${fmtTime(sn.at)}${sn.by ? ' by ' + esc(sn.by) : ''}${basketConn() ? ' · refreshes automatically every 5 minutes' : ''}` : basketConn() ? (bk.err ? `<b style="color:var(--bad)">${esc(bk.err)}</b>` : 'Fetching…') : 'Not loaded — connect above, or upload the Basket Calculator\'s "Download Excel" file'}</div></div>
-      <div class="acts">${basketConn() ? `<button class="btn ghost" data-act="fetch-baskets">${ic('refresh', 15)} Fetch now</button>` : `<button class="btn ghost" data-act="connect">${ic('link', 15)} Connect</button>`}
+      <div><div class="s-t">Basket Calculator figures for today</div><div class="s-s">${sn ? `<b style="color:var(--ok)">${plural(sn.items.length, 'class', 'classes')} loaded</b> · ${sn.src === 'live' ? 'fetched' : 'from ' + esc(sn.file)} at ${fmtTime(sn.at)}${sn.by ? ' by ' + esc(sn.by) : ''}${basketConn() ? ' · refreshes automatically every 5 minutes' : ''}` : basketConn() ? (bk.err ? `<b style="color:var(--bad)">${esc(bk.err)}</b>` : 'Fetching…') : 'Not loaded — the PIN did not open the Basket Calculator\'s key; upload its "Download Excel" file instead'}</div></div>
+      <div class="acts">${basketConn() ? `<button class="btn ghost" data-act="fetch-baskets">${ic('refresh', 15)} Fetch now</button>` : ''}
         <button class="btn ghost" data-act="upload-basket">${ic('upload', 15)} Upload Basket Excel</button></div>
     </div>
     <div class="strip" style="${ready ? '--sg:linear-gradient(135deg,#15803d,#4ade80)' : ''}">
@@ -1222,7 +1272,7 @@ function classRow(f, k, u) {
   const r = u && u.rows.find(x => x.cid === k.id);
   return `<div class="crow">
     <span class="ccode">${esc(k.code || '?')}</span>
-    <div class="cr-main"><div class="cr-name"><span class="mono">${esc(k.isin || 'No ISIN')}</span>${k.blk ? `<span class="blk">${esc(k.blk)}</span>` : ''}${k.spb ? `<span style="font-size:11.5px;color:var(--muted);font-weight:500">${Number(k.spb).toLocaleString('en-US')} shares/basket</span>` : ''}</div>
+    <div class="cr-main"><div class="cr-name"><span class="mono">${esc(k.isin || 'No ISIN')}</span>${k.blk ? `<span class="blk">${esc(k.blk)}</span>` : ''}${k.spb ? `<span style="font-size:11.5px;color:var(--muted);font-weight:500">${Number(k.spb).toLocaleString('en-US')} ${dashFor(f) ? 'shares outstanding (auto, daily)' : 'shares/basket'}</span>` : ''}</div>
       ${r ? `<div class="ivs">${[...Array(IV)].map((_, i) => `<span><i>I${i + 1}</i>${esc(show(r.v[pctCol(i + 1)]))}</span>`).join('')}</div>`
           : `<div class="cr-sub" style="color:var(--warn)">${ic('clock', 12)} Waiting for this class's CSV</div>`}
       ${r && r.file ? `<div class="cr-sub">${ic('file', 11)} ${esc(r.file)}${r.at ? ' · ' + fmtTime(r.at) : ''}${r.by ? ' · ' + esc(r.by) : ''}</div>` : ''}</div>
@@ -1281,7 +1331,8 @@ function renderFA(pg, fa) {
 }
 
 /* ===================== FUND MASTER (edit everything in one table) ===================== */
-const mDraft = () => (ui.master = ui.master || { funds: clone(data.funds), dirty: false });
+// The master page works on a copy; while you have no unsaved edits it always shows the latest data (e.g. today's bond shares outstanding)
+const mDraft = () => { if (!ui.master || !ui.master.dirty) ui.master = { funds: clone(data.funds), dirty: false }; return ui.master; };
 const ISIN_RE = /^[A-Z]{2}[A-Z0-9]{9}\d$/;
 function masterIssues(funds) {
   const out = [], codes = new Map(), isins = new Map();
@@ -1325,7 +1376,7 @@ function renderMaster(pg) {
         <td>${inp(f, null, 'person', '110px', 'Person')}</td>
         <td colspan="4" style="color:var(--muted);font-size:12px">${plural(f.classes.length, 'class', 'classes')}</td>
         <td><div style="display:flex;gap:2px"><button class="mini" data-act="m-add-class" data-fid="${f.id}" title="Add class">${ic('plus', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="-1" title="Move up">${ic('chevU', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="1" title="Move down">${ic('chevD', 14)}</button><button class="mini del" data-act="m-del-fund" data-fid="${f.id}" title="Delete fund">${ic('trash', 14)}</button></div></td></tr>
-        ${f.classes.map(k => `<tr><td colspan="5"></td><td>${inp(f, k, 'code', '60px', 'A / 1')}</td><td>${inp(f, k, 'isin', '140px', 'IE00…')}</td><td>${inp(f, k, 'blk', '110px', 'Ticker')}</td><td class="r">${inp(f, k, 'spb', '120px', '')}</td>
+        ${f.classes.map(k => `<tr><td colspan="5"></td><td>${inp(f, k, 'code', '60px', 'A / 1')}</td><td>${inp(f, k, 'isin', '140px', 'IE00…')}</td><td>${inp(f, k, 'blk', '110px', 'Ticker')}</td><td class="r">${dashFor(f) ? `<span class="auto-spb" title="Bond fund: updated automatically every day from the Basket Calculator (shares outstanding)">${k.spb ? Number(k.spb).toLocaleString('en-US') : '—'}<small>auto · shares outstanding</small></span>` : inp(f, k, 'spb', '120px', '')}</td>
           <td><button class="mini del" data-act="m-del-class" data-fid="${f.id}" data-kid="${k.id}" title="Delete class">${ic('trash', 14)}</button></td></tr>`).join('')}`).join('') || `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">No fund matches.</td></tr>`}
     </tbody></table></div>`;
   if (keep) { const i = $('#mq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
@@ -1335,7 +1386,9 @@ function saveMaster() {
   M0.funds.forEach(f => { f.code = clean(f.code, 40); f.name = clean(f.name, 160); f.person = clean(f.person, 60); f.classes.forEach(k => { k.code = clean(k.code, 20); k.isin = up(clean(k.isin, 20)); k.blk = clean(k.blk, 30); k.spb = cleanNum(k.spb); }); });
   const issues = masterIssues(M0.funds); if (issues.length) { toast(`Cannot save — ${issues[0]}`, true); render(); return; }
   const funds = clone(M0.funds);
-  commit(d => { d.funds = funds; }, 'Fund master saved');
+  // bond classes keep the automatic daily shares outstanding — never the copy that was on screen
+  commit(d => { const live = new Map(d.funds.flatMap(f => f.classes.map(k => [k.id, k.spb])));
+    funds.forEach(f => { if (dashFor(f)) f.classes.forEach(k => { if (live.has(k.id) && live.get(k.id)) k.spb = live.get(k.id); }); }); d.funds = funds; }, 'Fund master saved');
   ui.master = null; reapplyAll(true); render();
 }
 const FA_ALIAS = { ssb: 'SSB', statestreet: 'SSB', state: 'SSB', bny: 'BNY', bnym: 'BNY', bnymellon: 'BNY', blackrock: 'BNY' };
@@ -1379,7 +1432,7 @@ function renderDrawer() {
       ${!u ? `<div class="d-empty">No file uploaded today.</div>` : `
       ${u.warn.length ? `<div class="errbox">${ic('alert', 16)}<div><b>Please check the file:</b><ul style="padding-left:16px;margin-top:2px">${u.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : (missingOf(f).length ? `<div class="warnbox">${ic('clock', 16)}<span>${u.rows.length} of ${f.classes.length} classes in — still waiting for class <b>${esc(missingOf(f).map(k => k.code).join(', '))}</b></span></div>` : `<div class="okbox">${ic('check', 16)}<span>All ${u.rows.length} class(es) in</span></div>`)}
       ${(u.bw || []).length ? `<div class="warnbox">${ic('alert', 16)}<div><b>Basket Calculator check — ${plural(u.bw.length, 'difference')}:</b><ul>${u.bw.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
-        ${!snap() ? (basketConn() ? `<button class="btn soft sm" style="margin-top:8px" data-act="fetch-baskets">${ic('refresh', 14)} Fetch from Basket Calculator now</button>` : `<button class="btn primary sm" style="margin-top:8px" data-act="drawer-connect">${ic('link', 14)} Connect Basket Calculator (team PIN, once)</button>`) : ''}</div></div>` : (snap() ? `<div class="okbox">${ic('check', 16)}<span>Baskets, shares per basket, NAV and MV basket agree with the Basket Calculator</span></div>` : '')}
+        ${!snap() ? (basketConn() ? `<button class="btn soft sm" style="margin-top:8px" data-act="fetch-baskets">${ic('refresh', 14)} Fetch from Basket Calculator now</button>` : `<button class="btn soft sm" style="margin-top:8px" data-act="upload-basket">${ic('upload', 14)} Upload Basket Calculator Excel</button>`) : ''}</div></div>` : (snap() ? `<div class="okbox">${ic('check', 16)}<span>Baskets, shares per basket, NAV and MV basket agree with the Basket Calculator</span></div>` : '')}
       ${u.note && u.note.length ? `<div class="note" style="margin-bottom:10px"><b>Fixed from the fund master:</b><ul style="padding-left:16px;margin-top:2px">${u.note.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
       <div class="sec-t">Converted rows (fixed format) — key columns <span style="flex:1"></span><button class="btn soft sm" data-act="dl-fund" data-fid="${f.id}" style="text-transform:none;letter-spacing:0">${ic('download', 13)} Converted CSV</button></div>
       <div class="tw"><table class="rt"><thead><tr><th>Class</th><th>File</th><th>ISIN</th><th>BLK</th><th class="r">Baskets</th><th class="r">Shares / basket</th><th class="r">NAV</th><th class="r">MV basket</th>${[...Array(IV)].map((_, i) => `<th class="r">I${i + 1} % MV</th>`).join('')}</tr></thead><tbody>
@@ -1528,11 +1581,10 @@ function openSettings() {
     <div class="mb">
       <div class="f"><label>Your name (shown next to your uploads)</label><div style="display:flex;gap:8px"><input class="inp" id="s-name" maxlength="60" value="${esc(localStorage.getItem(K.name) || '')}" placeholder="e.g. Smit" style="flex:1"><button class="btn soft sm" data-act="save-name">${ic('check', 14)} Save</button></div></div>
       <div class="hr"></div>
-      <div class="conn ${m === 'live' ? 'ok' : 'bad'}">${ic(m === 'live' ? 'check' : 'alert', 15)} ${m === 'live' ? 'Team sharing is ON — everyone sees every upload' : hasKey ? 'Team sharing is set up but not connected on this computer' : 'Team sharing is not set up — uploads stay on this computer'}</div>
-      <div class="conn ${basketConn() ? 'ok' : 'bad'}">${ic(basketConn() ? 'check' : 'alert', 15)} ${basketConn() ? 'Basket Calculator connected — today\'s baskets are fetched live' : 'Basket Calculator not connected on this computer'}</div>
+      <div class="conn ${m === 'live' ? 'ok' : 'bad'}">${ic(m === 'live' ? 'check' : 'alert', 15)} ${m === 'live' ? 'Team sharing is ON — everyone sees every upload' : hasKey ? 'Team sharing is set up but did not open with this PIN' : 'Team sharing is not set up — uploads stay on this computer'}</div>
+      <div class="conn ${basketConn() ? 'ok' : 'bad'}">${ic(basketConn() ? 'check' : 'alert', 15)} ${basketConn() ? 'Basket Calculator connected — today\'s baskets are fetched live' : 'Basket Calculator not connected — its key did not open with this PIN'}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${m === 'live' && basketConn() ? '' : `<button class="btn primary sm" data-act="connect">${ic('link', 14)} Connect (team PIN, once)</button>`}
-        ${m === 'live' || basketConn() ? `<button class="btn ghost sm" data-act="disconnect">${ic('x', 14)} Disconnect this computer</button>` : ''}
+        <button class="btn ghost sm" data-act="lock">${ic('lock', 14)} Lock now</button>
         <button class="btn ghost sm" data-act="recheck">${ic('refresh', 14)} Re-check today's uploads</button>
         <button class="btn ghost sm" data-act="sync-setup">${ic('key', 14)} Team sync setup (admin)</button>
       </div>
@@ -1594,7 +1646,7 @@ function openSyncSetup() {
         <div class="f"><label>Private data repo</label><input class="inp" id="k-repo" value="${esc(c.repo)}"></div>
       </div>
       <div class="f"><label>Access key (token)</label><input class="inp" id="k-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></div>
-      <div class="f"><label>Team PIN (same as your other tools)</label><input class="inp" id="k-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+
       <div class="conn wait" id="k-state">${ic('lock', 15)} The key is locked with the PIN before it goes into the file.</div>
       <div id="k-out" class="hidden"><div class="f"><label>Copy this line into index.html (replace the <b>teamKey: ''</b> line), then upload</label>
         <textarea class="inp" id="k-code" rows="4" readonly style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px"></textarea></div>
@@ -1605,17 +1657,16 @@ function openSyncSetup() {
 async function genTeamKey() {
   const st = $('#k-state');
   const conn = { owner: $('#k-owner').value.trim(), repo: $('#k-repo').value.trim() || CONFIG.github.repo, branch: CONFIG.github.branch, path: CONFIG.github.path };
-  const token = $('#k-token').value.trim(), pin = $('#k-pin').value.trim();
+  const token = $('#k-token').value.trim(), pin = session.pin;
   st.className = 'conn wait'; st.innerHTML = ic('refresh', 15) + ' Checking access…';
   try {
     if (!conn.owner) throw new Error('Enter your GitHub username');
-    if (!/^\d{4,8}$/.test(pin)) throw new Error('Enter the team PIN (digits)');
     const c = gh({ ...conn, token }); validConn(c);
     const r = await ghGet(c);
     const base = r.data ? normalize(r.data) : clone(data); stamp(base);
     const res = await ghPut(base, r.sha, c); if (res.conflict) throw new Error('Someone saved at the same moment — try again');
     const code = await lockTeamKey(pin, { t: token, ...conn });
-    localStorage.setItem(K.teamKey, code); lsSet(K.tok, { t: token, ...conn });
+    localStorage.setItem(K.teamKey, code);
     session.token = token; session.conn = conn; data = base; saveLocal(); render();
     lastSync = new Date(); setSync('synced');
     st.className = 'conn ok'; st.innerHTML = ic('check', 15) + ' Connected. Team sharing is ON on this computer.';
@@ -1694,7 +1745,7 @@ document.addEventListener('click', async e => {
     case 'drawer-connect': openConnect(); break;
     case 'upload-basket': $('#bFile').value = ''; $('#bFile').click(); break;
     case 'fetch-baskets': await autoBaskets(true, false); break;
-    case 'bk-btn': if (basketConn()) await autoBaskets(true, false); else openConnect(); break;
+    case 'bk-btn': if (basketConn()) await autoBaskets(true, false); else toast('Basket Calculator not connected — use "Upload Basket Excel" on the home page', true); break;
     case 'recheck': reapplyAll(); break;
     case 'upload-yest': $('#yFile').value = ''; $('#yFile').click(); break;
     case 'view': e.stopPropagation(); openDrawer(fid); break;
@@ -1716,6 +1767,7 @@ document.addEventListener('click', async e => {
     case 'save-name': localStorage.setItem(K.name, clean($('#s-name').value, 60)); toast('Name saved'); break;
     case 'connect': openConnect(); break;
     case 'do-connect': doConnect(); break;
+    case 'lock': lockNow(); break;
     case 'disconnect': localStorage.removeItem(K.tok); localStorage.removeItem(K.btok); session.token = ''; session.conn = null; setSync('local'); closeModal(); toast('Disconnected — this computer now works on its own'); break;
     case 'sync-setup': openSyncSetup(); break;
     case 'gen-key': genTeamKey(); break;
@@ -1730,10 +1782,78 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modalWrap').classList.contains('show')) closeModal(); else if (ui.drawer) closeDrawer(); } });
 
 /* ===================== START ===================== */
-(function start() {
-  paintIcons();
-  const t = lsGet(K.tok, null);
-  if (t && t.t) { session.token = t.t; session.conn = { owner: t.owner, repo: t.repo, branch: t.branch, path: t.path }; }
+/* ===================== LOCK SCREEN (same as WorkBoard / Basket Calculator) ===================== */
+let pin = '', busy = false, started = false, lastActive = Date.now();
+function buildKeypad() {
+  $('#keypad').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k =>
+    k === '' ? '<span class="key blank"></span>' : `<button class="key" data-k="${k}">${k === '⌫' ? ic('back', 20) : k}</button>`).join('');
+  $('#keypad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); });
+}
+function press(k) {
+  if ($('#lock').classList.contains('out') || busy) return;
+  if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+  $('#lockMsg').textContent = '';
+  const dots = $('#pinDots'); dots.classList.remove('err');
+  [...dots.children].forEach((s, i) => s.classList.toggle('on', i < pin.length));
+  if (pin.length === 4) setTimeout(checkPin, 120);
+}
+const failState = () => lsGet(K.fail, { n: 0, until: 0 });
+function resetPin(msg, err) {
+  const dots = $('#pinDots'), card = $('#lockCard');
+  if (err) { dots.classList.add('err'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  $('#lockMsg').textContent = msg || '';
+  setTimeout(() => { pin = ''; dots.classList.remove('err'); [...dots.children].forEach(s => s.classList.remove('on')); busy = false; }, 500);
+}
+async function checkPin() {
+  if (busy) return; busy = true;
+  const p = pin, f0 = failState();
+  if (f0.until > Date.now()) { resetPin(`Too many attempts. Try again in ${Math.ceil((f0.until - Date.now()) / 1000)} s.`, true); return; }
+  if (!window.crypto || !crypto.subtle) { resetPin('Please open the https:// link (secure mode needed).', true); return; }
+  $('#lockMsg').style.color = 'var(--muted)'; $('#lockMsg').textContent = 'Verifying…';
+  let ok = false;
+  try {
+    ok = (await sha256hex('gmk-workboard:' + p)) === CONFIG.pinHash;
+    // the same PIN opens the team-sync key and the Basket Calculator key (kept in memory only, never stored)
+    for (const code of [CONFIG.teamKey, localStorage.getItem(K.teamKey)].filter(Boolean)) {
+      try { const t = await openTeamKey(p, code); session.token = t.t; session.conn = { owner: t.owner, repo: t.repo, branch: t.branch, path: t.path }; ok = true; break; } catch (e) {}
+    }
+    if (ok && CONFIG.basketKey) { try { session.btok = await openTeamKey(p, CONFIG.basketKey); } catch (e) { session.btok = null; } }
+    if (ok) {
+      let salt = localStorage.getItem(K.salt);
+      if (!salt) { salt = toB64(crypto.getRandomValues(new Uint8Array(16))); localStorage.setItem(K.salt, salt); }
+      session.key = await deriveKey(p, salt); session.pin = p;
+    }
+  } catch (e) { ok = false; }
+  $('#lockMsg').style.color = '';
+  if (ok) { lsSet(K.fail, { n: 0, until: 0 }); pin = ''; busy = false; await afterUnlock(); return; }
+  const f = failState(); f.n++;
+  if (f.n % CONFIG.maxAttempts === 0) f.until = Date.now() + 60000 * Math.pow(2, f.n / CONFIG.maxAttempts - 1);
+  lsSet(K.fail, f);
+  resetPin(f.until > Date.now() ? `Too many attempts. Locked for ${Math.round((f.until - Date.now()) / 60000)} min.` : `Incorrect PIN. ${CONFIG.maxAttempts - (f.n % CONFIG.maxAttempts)} attempt(s) left.`, true);
+}
+async function sha256hex(str) { const h = await crypto.subtle.digest('SHA-256', te.encode(str)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+async function afterUnlock() {
+  const raw = lsGet(K.data, null);
+  if (raw && raw.sealed) { try { data = normalize(await unseal(session.key, raw.sealed)); } catch (e) { data = normalize(null); } }
+  else if (raw && Array.isArray(raw.funds)) data = normalize(raw);          // older version kept it unencrypted → loaded, then re-saved encrypted
+  [K.tok, K.btok].forEach(k => localStorage.removeItem(k));                  // keys are no longer stored on the computer
+  saveLocal();
+  $('#lock').classList.add('out'); setTimeout(() => $('#lock').classList.add('hidden'), 350);
+  $('#app').classList.remove('hidden');
+  startApp();
+}
+async function lockNow() {
+  if (pending.length && mode() === 'live') { toast('Saving your changes before locking…'); try { await doSync(); } catch (e) {} }
+  session.key = null; session.token = ''; session.btok = null; session.pin = '';
+  location.hash = '#/'; location.reload();
+}
+['pointermove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener('keydown', e => {
+  if ($('#lock').classList.contains('out')) return;
+  if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('⌫');
+});
+function startApp() {
+  if (started) return; started = true;
   routeFromHash(); render(); setSync(mode() === 'live' ? 'synced' : 'local'); setBk();
   autoBaskets(true);
   setInterval(() => { if (!document.hidden) autoBaskets(true); }, 5 * 60000);
@@ -1743,8 +1863,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#mo
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(false); });
   // Midnight reset: a new day starts with every fund pending (yesterday's uploads stay for the comparison)
   setInterval(() => { const now = todayKey(); if (now === DAY) return; DAY = now; closeDrawer(); render(); toast('New day — upload today\'s CSVs'); }, 20000);
-  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.body.innerHTML = ''; } }
-})();
+  // Auto-lock after inactivity
+  setInterval(() => { if (session.key && Date.now() - lastActive > CONFIG.autoLockMinutes * 60000) lockNow(); }, 20000);
+}
+paintIcons();
+buildKeypad();
+if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.body.innerHTML = ''; } }   // anti-clickjacking
 </script>
 </body>
 </html>
