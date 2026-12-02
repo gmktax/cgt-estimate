@@ -310,8 +310,10 @@ input,select{font:inherit;color:inherit}
 .mt .mi[data-k="spb"]{text-align:right}
 .auto-spb{display:inline-flex;flex-direction:column;align-items:flex-end;padding:2px 7px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .auto-spb small{font-size:10.5px;font-weight:600;color:#9a5206}
-.mt .mi[data-k="name"]{min-width:200px;width:100%}
-.mt td:last-child{width:1%;white-space:nowrap}
+.mt .mi[data-k="name"]{min-width:160px;width:100%}
+.mt td:last-child{width:1%;white-space:nowrap;padding-right:10px}
+.mt .mini{width:26px;height:26px}
+.mt th,.mt td{padding-left:5px;padding-right:5px}
 .res{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:10px;margin-bottom:6px;font-size:12.5px;border:1px solid var(--line)}
 .res b{display:block;font-size:13px;word-break:break-all}.res span{color:var(--muted)}
 .res .ic{margin-top:2px}.res-ok .ic{color:var(--ok)}.res-w{background:var(--warn-soft);border-color:#f3d9a6}.res-w .ic{color:var(--warn)}
@@ -751,6 +753,21 @@ function mul(a, b) {
   let r = d ? s.slice(0, -d) + '.' + s.slice(-d) : s; if (d) r = r.replace(/0+$/, '').replace(/\.$/, '');
   return (neg ? '-' : '') + r;
 }
+// NAV rounded to 4 decimals, trailing zeros dropped (59.81738623 → 59.8174, 26.15402904 → 26.154) — exact decimal rounding
+function round4(x) {
+  const s = String(x ?? '').trim(); if (!/^-?\d+(\.\d+)?$/.test(s)) return s;
+  const neg = s[0] === '-', [i, f = ''] = s.replace('-', '').split('.');
+  let n = BigInt(i + (f + '00000').slice(0, 5)); n = (n + 5n) / 10n;          // round half up at the 4th decimal
+  const d = n.toString().padStart(5, '0'); let r = d.slice(0, -4) + '.' + d.slice(-4);
+  r = r.replace(/0+$/, '').replace(/\.$/, ''); return (neg && r !== '0' ? '-' : '') + r;
+}
+function roundDp(x, dp) {                                                 // exact decimal rounding to dp places (half up)
+  const s = String(x ?? '').trim(); if (!/^-?\d+(\.\d+)?$/.test(s)) return s;
+  const neg = s[0] === '-', [i, f = ''] = s.replace('-', '').split('.');
+  let n = BigInt(i + (f + '0'.repeat(dp + 1)).slice(0, dp + 1)); n = (n + 5n) / 10n;
+  const d = n.toString().padStart(dp + 1, '0'); let r = dp ? d.slice(0, -dp) + '.' + d.slice(-dp) : d;
+  if (dp) r = r.replace(/0+$/, '').replace(/\.$/, ''); return (neg && r !== '0' ? '-' : '') + r;
+}
 const LEG_POS = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 10: 7, 50: 8 };   // client legend: Interval 1 = Default, 2 = 1%, 3 = 2%, 4 = 3%, 5 = 4%, 6 = 5%, 7 = 10%, 8 = 50%
 function basketSnapshot(bd) {
   const items = [];
@@ -784,7 +801,7 @@ async function autoBaskets(force, quiet = true) {
   if (!basketConn() || bk.busy) { setBk(); return; }
   if (!force && Date.now() - bk.at < 60000) return;
   bk.busy = true; setBk();
-  try { const r = await fetchBaskets(quiet); if (r.changed) { syncBondSpb(); reapplyAll(true); } }
+  try { const r = await fetchBaskets(quiet); if (r.changed) { syncBondSpb(); syncClassCodes(); reapplyAll(true); } }
   catch (e) { bk.err = e.message; if (!quiet) toast(e.message, true); }
   bk.busy = false; setBk(); if (ui.page === 'home') render();
 }
@@ -813,7 +830,7 @@ async function handleBasketFile(file) {
   // several Basket Calculator files (one per client) can be loaded — they are added together
   commit(d => { const day = dayOf(d, DAY), old = day.baskets && day.baskets.src === 'excel' ? day.baskets.items.filter(x => x.client !== file.name) : [];
     day.baskets = { at: t, by, src: 'excel', file: [...new Set([...old.map(x => x.client), file.name])].join(', '), items: [...old, ...items] }; }, `${file.name}: ${items.length} classes loaded`);
-  syncBondSpb(); reapplyAll();
+  syncBondSpb(); syncClassCodes(); reapplyAll();
 }
 function findItem(items, fund, k) {
   let it = k.isin && items.find(x => x.isin && x.isin === k.isin); if (it) return it;
@@ -847,8 +864,13 @@ function basketsInto(fund, k, row, map, sn) {
   const spbV = bond ? it.so : it.spb;
   if (bond && !(spbV > 0)) w.push(`Class ${k.code}: Basket Calculator has no shares outstanding for this bond class — file value kept`);
   else set(6, spbV, bond ? 'No of shares per Basket (bond fund = shares outstanding)' : 'No of shares per Basket');
-  set(8, it.nav, 'NAV (Base CCY)');
-  set(9, mul(it.nav, bond && spbV > 0 ? spbV : (bond ? v[6] : it.spb)), `MV Basket (USD) = NAV × ${bond ? 'shares outstanding' : 'shares per basket'}`, 0.01);
+  // NAV: the software file carries the official published NAV (4 decimals for most funds, 2 for some). Keep it when it agrees with the
+  // Basket Calculator at the file's own decimals; otherwise override with the Basket Calculator NAV (4 decimals) and warn.
+  const fileNav = String(v[8] ?? '').trim(), fdp = (fileNav.split('.')[1] || '').length;
+  const agrees = pn(fileNav) !== null && pn(it.nav) !== null && Math.abs(pn(fileNav) - pn(roundDp(it.nav, Math.max(fdp, 2)))) < 1e-9;
+  const nav4 = agrees ? fileNav : round4(it.nav);
+  set(8, nav4, 'NAV (Base CCY)');
+  set(9, mul(nav4, bond && spbV > 0 ? spbV : (bond ? v[6] : it.spb)), `MV Basket (USD) = NAV × ${bond ? 'shares outstanding' : 'shares per basket'}`, 0.01);
   if (!bond && k.spb && pn(k.spb) !== it.spb) w.push(`Class ${k.code}: fund master has ${k.spb} shares per basket, Basket Calculator has ${it.spb} — please update the master`);
   it.ivs.forEach((x, i) => { const t = map ? map[i] : (x.pct === null ? 1 : (LEG_POS[x.pct] || i + 1)); if (t >= 1 && t <= IV) set(9 + t, x.v, `Interval ${t} Number of Baskets`); });
   if (!bond && map && it.ivs.length !== map.length) w.push(`Class ${k.code}: Basket Calculator has ${it.ivs.length} intervals but the software file has ${map.length} — please check`);
@@ -881,6 +903,20 @@ function syncBondSpb() {
     if (it && it.so > 0 && cleanNum(k.spb) !== String(it.so)) upd.push({ fid: f.id, kid: k.id, so: String(it.so) });
   }));
   if (upd.length) commit(d => upd.forEach(x => { const f = FD(d, x.fid), k = f && f.classes.find(c => c.id === x.kid); if (k) k.spb = x.so; }));
+  return upd.length;
+}
+/* BNY funds: Class Code comes from the Basket Calculator (matched by ISIN). Update it there and it flows into both client files. */
+const codeFromBasket = f => f.fa === 'BNY';
+function syncClassCodes() {
+  const sn = snap(); if (!sn) return 0;
+  const upd = [];
+  data.funds.filter(codeFromBasket).forEach(f => f.classes.forEach(k => {
+    const it = k.isin && sn.items.find(x => x.isin && x.isin === k.isin);
+    const code = it ? clean(it.code, 20) : '';
+    if (code && code !== k.code) upd.push({ fid: f.id, kid: k.id, code, old: k.code, fcode: f.code });
+  }));
+  if (upd.length) commit(d => upd.forEach(x => { const f = FD(d, x.fid), k = f && f.classes.find(c => c.id === x.kid); if (k) k.code = x.code; }),
+    `Class Code updated from the Basket Calculator: ${upd.slice(0, 4).map(x => `${x.fcode} ${x.old || '—'} → ${x.code}`).join(', ')}${upd.length > 4 ? ` … +${upd.length - 4} more` : ''}`);
   return upd.length;
 }
 function reapplyAll(quiet) {
@@ -1044,6 +1080,37 @@ function downloadFund(fid) {
   const f = FD(data, fid), u = f && upOf(f); if (!u) return;
   const rows = f.classes.map(k => u.rows.find(x => x.cid === k.id)).filter(Boolean).map(r => roundRow(r.v));
   saveBlob(new Blob([enc1252([HEAD, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n')], { type: 'text/csv' }), `${f.code}-converted-${DAY}.csv`);
+}
+/* ===================== BNY REPORT (BNY's own layout, as in "01-12-2026_Ishare PLC (Ishare VII, II) - CGT Variable Redemption Report.csv") =====================
+   Only BNY funds · only the intervals the software gives (5 now, 8 once "BNY: Interval 8 development done") in software order 1–5 ·
+   no ID / COP · software header names · BNY disclaimer, no interval legend · same rounding, NaN → 0, Basket Calculator overrides */
+const BNY_DISC = "Disclaimer: The capital gains tax calculations presented in this report are provided on an indicative basis as they assume theoretical Authorised Participants/ Market Makers\u2019 trading / redemption scenarios. This report is for general information purposes only and is not intended as legal, tax, accounting, investment, financial or other professional advice on any matter. This material does not constitute a recommendation of any kind by BNY. In addition, this material may not be comprehensive or up to date and no representation is made as to the accuracy or completeness of any of the information presented herein, and the underlying laws, regulations, and treaties. BNY assumes no direct or consequential liability for any errors in or reliance upon this material. This material may not be reproduced or disseminated in any form without the prior written permission of BNY.";
+function bnyHead(n) {
+  const h = HEAD.slice(0, 10).concat([...Array(n)].map((_, i) => `Interval ${i + 1} Number of Baskets`));
+  for (let i = 1; i <= n; i++) h.push(`Interval ${i} No. of Shares Redeemed`, `Interval ${i} Total CGT INR`, `Interval ${i} Total CGT BR`, `${i === 1 ? ' ' : ''}Interval ${i} Total CGT (INR+BRL) in Base Currency`, `Interval ${i} Total CGT (% Interval MV)`);
+  return h;
+}
+async function downloadBnyReport() {
+  const funds = fundsOf('BNY'), pend = funds.filter(isPending);
+  if (pend.length && !(await confirmBox('Some BNY funds are not uploaded', `${plural(pend.length, 'fund')} still pending (${pend.slice(0, 8).map(f => f.code).join(', ')}${pend.length > 8 ? '…' : ''}). Their rows will have only the fund master columns. Download anyway?`, 'Download anyway'))) return;
+  const n = data.settings.iv8 ? IV : 5, head = bnyHead(n), W = head.length, rows = [];
+  funds.forEach(f => {
+    const u = upOf(f);
+    f.classes.forEach(k => {
+      const r = u && (u.rows.find(x => x.cid === k.id) || u.rows.find(x => x.isin && x.isin === k.isin));
+      const out = [k.code, f.code, f.name, k.isin, k.blk];
+      if (!r) { rows.push(out.concat(Array(W - 5).fill(''))); return; }
+      const v = roundRow(r.v), pos = s => (Array.isArray(u.map) && u.map.length ? u.map[s - 1] : s);   // where software interval s sits in the consolidated layout
+      out.push(...v.slice(5, 10));
+      for (let s = 1; s <= n; s++) { const t = pos(s); out.push(t ? v[9 + t] : ''); }
+      for (let s = 1; s <= n; s++) { const t = pos(s), b = 18 + ((t || 1) - 1) * 7; out.push(...(t ? [v[b], v[b + 1], v[b + 2], v[b + 5], v[b + 6]] : ['', '', '', '', ''])); }
+      rows.push(out);
+    });
+  });
+  const blank = Array(W).fill(''), lines = [head, ...rows, blank, blank, [BNY_DISC, ...Array(W - 1).fill('')]];
+  const text = lines.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  saveBlob(new Blob([enc1252(text)], { type: 'text/csv' }), `${fmtD(valDateNow())}_Ishare PLC (Ishare VII, II) - CGT Variable Redemption Report.csv`);
+  toast('BNY report downloaded');
 }
 /* ID and COP columns of every interval (removed in the BNY-only download) */
 // Val. date for file names: the one picked on the home page, else the Basket Calculator's val. date, else the previous business day
@@ -1313,7 +1380,7 @@ function renderFA(pg, fa) {
     <div class="bar">
       <button class="btn ghost sm" data-act="home">${ic('arrowL', 15)} Home</button><span class="sp"></span>
       ${CONFIG.fas.filter(x => x.id !== fa).map(x => `<button class="btn ghost sm" data-act="open-fa" data-fa="${x.id}">Switch to ${esc(x.short)} ${ic('arrowR', 14)}</button>`).join('')}
-      ${fa === 'BNY' ? `<button class="btn soft sm" data-act="dl-bny" title="BNY funds only, same as the consolidated file but without the ID and COP columns">${ic('download', 15)} BNY CSV (no ID / COP)</button>` : ''}
+      ${fa === 'BNY' ? `<button class="btn soft sm" data-act="dl-bny" title="BNY funds only, in BNY's own report layout: software intervals only, no ID / COP, BNY disclaimer">${ic('download', 15)} BNY report CSV</button>` : ''}
       <button class="btn ghost sm" data-act="upload-many" title="Pick many CSVs or one ZIP — each file goes to its fund and class by Fund ID + NAV">${ic('upload', 15)} Upload many / ZIP</button>
       <button class="btn primary sm" data-act="add-fund">${ic('plus', 15)} Add fund</button>
     </div>
@@ -1371,12 +1438,12 @@ function renderMaster(pg) {
     <div class="cmp-wrap" style="max-height:none"><table class="rt mt"><thead><tr><th>FA</th><th>Fund Code</th><th>Fund Name</th><th>Type</th><th>Person</th><th>Class Code</th><th>Fund ISIN</th><th>BLK Fund code</th><th class="r">Shares / basket</th><th></th></tr></thead><tbody>
       ${list.map(f => `<tr class="mfund">
         <td><select class="mi" data-mf="${f.id}" data-k="fa">${CONFIG.fas.map(x => `<option value="${x.id}" ${f.fa === x.id ? 'selected' : ''}>${x.short}</option>`).join('')}</select></td>
-        <td>${inp(f, null, 'code', '90px', 'Fund code')}</td><td style="width:32%">${inp(f, null, 'name', '100%', 'Fund name')}</td>
+        <td>${inp(f, null, 'code', '90px', 'Fund code')}</td><td style="width:24%">${inp(f, null, 'name', '100%', 'Fund name')}</td>
         <td><select class="mi" data-mf="${f.id}" data-k="type">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
         <td>${inp(f, null, 'person', '110px', 'Person')}</td>
         <td colspan="4" style="color:var(--muted);font-size:12px">${plural(f.classes.length, 'class', 'classes')}</td>
         <td><div style="display:flex;gap:2px"><button class="mini" data-act="m-add-class" data-fid="${f.id}" title="Add class">${ic('plus', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="-1" title="Move up">${ic('chevU', 14)}</button><button class="mini" data-act="m-move" data-fid="${f.id}" data-dir="1" title="Move down">${ic('chevD', 14)}</button><button class="mini del" data-act="m-del-fund" data-fid="${f.id}" title="Delete fund">${ic('trash', 14)}</button></div></td></tr>
-        ${f.classes.map(k => `<tr><td colspan="5"></td><td>${inp(f, k, 'code', '60px', 'A / 1')}</td><td>${inp(f, k, 'isin', '140px', 'IE00…')}</td><td>${inp(f, k, 'blk', '110px', 'Ticker')}</td><td class="r">${dashFor(f) ? `<span class="auto-spb" title="Bond fund: updated automatically every day from the Basket Calculator (shares outstanding)">${k.spb ? Number(k.spb).toLocaleString('en-US') : '—'}<small>auto · shares outstanding</small></span>` : inp(f, k, 'spb', '120px', '')}</td>
+        ${f.classes.map(k => `<tr><td colspan="5"></td><td>${codeFromBasket(f) ? `<span class="auto-spb" style="align-items:flex-start" title="BNY: Class Code comes from the Basket Calculator (matched by ISIN) — change it there">${esc(k.code || '—')}<small>auto · Basket Calculator</small></span>` : inp(f, k, 'code', '60px', 'A / 1')}</td><td>${inp(f, k, 'isin', '140px', 'IE00…')}</td><td>${inp(f, k, 'blk', '110px', 'Ticker')}</td><td class="r">${dashFor(f) ? `<span class="auto-spb" title="Bond fund: updated automatically every day from the Basket Calculator (shares outstanding)">${k.spb ? Number(k.spb).toLocaleString('en-US') : '—'}<small>auto · shares outstanding</small></span>` : inp(f, k, 'spb', '120px', '')}</td>
           <td><button class="mini del" data-act="m-del-class" data-fid="${f.id}" data-kid="${k.id}" title="Delete class">${ic('trash', 14)}</button></td></tr>`).join('')}`).join('') || `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">No fund matches.</td></tr>`}
     </tbody></table></div>`;
   if (keep) { const i = $('#mq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
@@ -1386,9 +1453,9 @@ function saveMaster() {
   M0.funds.forEach(f => { f.code = clean(f.code, 40); f.name = clean(f.name, 160); f.person = clean(f.person, 60); f.classes.forEach(k => { k.code = clean(k.code, 20); k.isin = up(clean(k.isin, 20)); k.blk = clean(k.blk, 30); k.spb = cleanNum(k.spb); }); });
   const issues = masterIssues(M0.funds); if (issues.length) { toast(`Cannot save — ${issues[0]}`, true); render(); return; }
   const funds = clone(M0.funds);
-  // bond classes keep the automatic daily shares outstanding — never the copy that was on screen
-  commit(d => { const live = new Map(d.funds.flatMap(f => f.classes.map(k => [k.id, k.spb])));
-    funds.forEach(f => { if (dashFor(f)) f.classes.forEach(k => { if (live.has(k.id) && live.get(k.id)) k.spb = live.get(k.id); }); }); d.funds = funds; }, 'Fund master saved');
+  // automatic values (bond shares outstanding, BNY class codes) always win over the copy that was on screen
+  commit(d => { const live = new Map(d.funds.flatMap(f => f.classes.map(k => [k.id, k])));
+    funds.forEach(f => f.classes.forEach(k => { const L = live.get(k.id); if (!L) return; if (dashFor(f) && L.spb) k.spb = L.spb; if (codeFromBasket(f) && L.code) k.code = L.code; })); d.funds = funds; }, 'Fund master saved');
   ui.master = null; reapplyAll(true); render();
 }
 const FA_ALIAS = { ssb: 'SSB', statestreet: 'SSB', state: 'SSB', bny: 'BNY', bnym: 'BNY', bnymellon: 'BNY', blackrock: 'BNY' };
@@ -1759,7 +1826,7 @@ document.addEventListener('click', async e => {
     case 'add-class': ACTIONS.addClass(fid); break;
     case 'edit-class': ACTIONS.editClass(fid, a.dataset.kid); break;
     case 'consol': downloadConsol(); break;
-    case 'dl-bny': downloadConsol({ fa: 'BNY', noIdCop: true }); break;
+    case 'dl-bny': downloadBnyReport(); break;
     case 'cmp-only': ui.cmp.only = a.dataset.v === '1'; renderCompare($('#page')); break;
     case 'cmp-dl': downloadCmp(); break;
     case 'settings': openSettings(); break;
