@@ -658,7 +658,9 @@ function navMap(fileFund, navStr, sn) {
   const isins = new Set(byCode.flatMap(f => f.classes.map(c => c.isin)));
   const pool = sn.items.filter(x => sameId(x.fund, fileFund) || (x.isin && isins.has(x.isin)));
   if (!pool.length) return { err: `Fund ID ${fileFund} has no figures in today's Basket Calculator` };
-  const hits = pool.filter(x => pn(x.nav) !== null && rnd(pn(x.nav)) === rnd(nav));
+  let hits = pool.filter(x => pn(x.nav) !== null && rnd(pn(x.nav)) === rnd(nav)), near = false;
+  // the software sometimes cuts the NAV instead of rounding it (25.35255826 → 25.3525): accept a difference of less than 1 in the file's last decimal
+  if (!hits.length) { hits = pool.filter(x => pn(x.nav) !== null && Math.abs(pn(x.nav) - nav) < Math.pow(10, -dp) - 1e-12); near = hits.length > 0; }
   if (!hits.length) return { err: `NAV ${navStr} does not match fund ${fileFund} in the Basket Calculator (today's NAV: ${[...new Set(pool.map(x => x.nav))].join(', ')})` };
   if (hits.length > 1) return { err: `NAV ${navStr} matches ${hits.length} classes of fund ${fileFund} in the Basket Calculator — cannot tell which one` };
   const it = hits[0]; let f = null, k = null;
@@ -668,13 +670,15 @@ function navMap(fileFund, navStr, sn) {
     k = f.classes.find(c => sameId(c.code, it.code) && (!it.isin)) || (f.classes.length === 1 ? f.classes[0] : null) || (bySpb.length === 1 ? bySpb[0] : null);
   }
   if (!k) return { err: it.isin ? `the Basket Calculator class with ISIN ${it.isin} (fund ${fileFund}) is not in the Fund master — add it there` : `fund ${fileFund}, NAV ${navStr}: class not found in the Fund master` };
-  return { f, k, it };
+  return { f, k, it, near };
 }
 function navMatch(fund, navStr, sn) {
   if (!sn) return { err: 'no ISIN in file and Basket Calculator figures are not loaded — cannot tell the class (load them, then Re-check)' };
   const nav = pn(navStr), dp = Math.min(6, (String(navStr).split('.')[1] || '').length), rnd = x => Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
   const isins = new Set(fund.classes.map(c => c.isin));
-  const cands = sn.items.filter(x => (x.isin && isins.has(x.isin)) || (!x.isin && sameId(x.fund, fund.code))).filter(x => pn(x.nav) !== null && rnd(pn(x.nav)) === rnd(nav));
+  const pool = sn.items.filter(x => (x.isin && isins.has(x.isin)) || (!x.isin && sameId(x.fund, fund.code))).filter(x => pn(x.nav) !== null);
+  let cands = pool.filter(x => rnd(pn(x.nav)) === rnd(nav));
+  if (!cands.length) cands = pool.filter(x => Math.abs(pn(x.nav) - nav) < Math.pow(10, -dp) - 1e-12);
   if (!cands.length) return { err: `NAV ${navStr} does not match any class of ${fund.code} in today's Basket Calculator figures` };
   const ks = [...new Set(cands.map(x => fund.classes.find(c => (x.isin && c.isin === x.isin) || (!x.isin && sameId(c.code, x.code)))).filter(Boolean))];
   if (ks.length !== 1) return { err: `NAV ${navStr} matches ${cands.length} classes of ${fund.code} — cannot tell which one` };
@@ -707,6 +711,7 @@ function convertSoftware(fund, rows, h, sn) {
     if (used.has(k.id)) { abort.push(`Row ${n + 1}: class ${k.code} of ${fund.code} appears twice in the file (same NAV ${navStr})`); return; }
     used.add(k.id);
     note.push(`Class ${k.code}: mapped by Fund ID ${fid} + NAV ${navStr} (Basket Calculator)`);
+    if (m.near) warn.push(`Class ${k.code}: file NAV ${navStr} is the Basket Calculator NAV ${m.it.nav} cut (not rounded) — mapped anyway; report uses the Basket Calculator NAV`);
     if (rIsin !== k.isin) note.push(`Class ${k.code}: Fund ISIN ${rIsin ? `"${rIsin}" corrected` : 'was blank, filled'} → ${k.isin}`);
     if (rBlk !== up(k.blk) && k.blk) note.push(`Class ${k.code}: BLK code ${rBlk ? `"${rBlk}" corrected` : 'was blank, filled'} → ${k.blk}`);
     const v = Array(NC).fill(fill);
