@@ -1380,8 +1380,6 @@ function fundListHtml(fa) {
         <button class="btn up sm" data-act="upload" data-fid="${f.id}" title="Upload today's CSV for ${esc(f.code)}">${ic('upload', 14)} ${u ? (missingOf(f).length ? 'Add class CSV' : 'Replace') : 'Upload CSV'}</button>
         ${fundStatus(f)}
         ${u ? `<button class="mini" data-act="view" data-fid="${f.id}" title="See converted rows">${ic('eye', 15)}</button>` : ''}
-        <button class="mini" data-act="move" data-fid="${f.id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${ic('chevU', 15)}</button>
-        <button class="mini" data-act="move" data-fid="${f.id}" data-dir="1" title="Move down" ${i === all.length - 1 ? 'disabled' : ''}>${ic('chevD', 15)}</button>
         <button class="mini" data-act="edit-fund" data-fid="${f.id}" title="Edit fund">${ic('pencil', 14)}</button>
       </div>
       ${open ? `<div>${f.classes.map(k => classRow(f, k, u)).join('')}<div class="crow add" data-act="add-class" data-fid="${f.id}">${ic('plus', 15)} Add class</div></div>` : ''}
@@ -1442,6 +1440,7 @@ function renderMaster(pg) {
   pg.innerHTML = `
     <div class="bar"><button class="btn ghost sm" data-act="home">${ic('arrowL', 15)} Home</button><span class="sp"></span>
       <button class="btn ghost sm" data-act="master-dl">${ic('download', 15)} Download master</button>
+      <button class="btn ghost sm" data-act="m-reset-order" title="Puts the funds back in the client file's order (SSB, then BNY)">${ic('refresh', 15)} Reset to client order</button>
       <button class="btn ghost sm" data-act="m-fetch-codes" title="Takes Class Codes from today's Basket Calculator (by ISIN). Shows the changes first.">${ic('refresh', 15)} Fetch class codes</button>
       <button class="btn ghost sm" data-act="m-import" title="CSV/Excel with the same columns as the download">${ic('upload', 15)} Upload master</button>
       <button class="btn ghost sm" data-act="m-add-fund">${ic('plus', 15)} Add fund</button>
@@ -1819,6 +1818,11 @@ document.addEventListener('click', async e => {
     case 'm-del-class': { const M0 = mDraft(), f = M0.funds.find(x => x.id === fid); f.classes = f.classes.filter(k => k.id !== a.dataset.kid); M0.dirty = true; render(); break; }
     case 'm-del-fund': { const M0 = mDraft(), f = M0.funds.find(x => x.id === fid); if (!(await confirmBox(`Delete fund ${f.code || '(new)'}?`, 'Removed from the master when you click Save.', 'Delete'))) break; M0.funds = M0.funds.filter(x => x.id !== fid); M0.dirty = true; render(); break; }
     case 'm-move': { const M0 = mDraft(), i = M0.funds.findIndex(x => x.id === fid), dir = +a.dataset.dir; let j = i + dir; while (j >= 0 && j < M0.funds.length && M0.funds[j].fa !== M0.funds[i].fa) j += dir; if (j < 0 || j >= M0.funds.length) break; [M0.funds[i], M0.funds[j]] = [M0.funds[j], M0.funds[i]]; M0.dirty = true; render(); break; }
+    case 'm-reset-order': { const M0 = mDraft(), pos = new Map(SEED.funds.map((x, i) => [String(Array.isArray(x) ? x[0] : x.code).toUpperCase(), i]));
+      const key = f => pos.has(String(f.code).toUpperCase()) ? pos.get(String(f.code).toUpperCase()) : 1e6 + M0.funds.indexOf(f);
+      const before = M0.funds.map(f => f.id).join(); M0.funds = M0.funds.slice().sort((a, b) => key(a) - key(b));
+      if (M0.funds.map(f => f.id).join() === before) { toast('Funds are already in the client order'); break; }
+      M0.dirty = true; render(); toast('Client order restored — click Save changes to keep it'); break; }
     case 'm-fetch-codes': fetchClassCodes(); break;
     case 'm-import': $('#mFile').value = ''; $('#mFile').click(); break;
     case 'toggle-fund': ui.open.has(fid) ? ui.open.delete(fid) : ui.open.add(fid); render(); break;
